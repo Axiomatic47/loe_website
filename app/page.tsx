@@ -52,6 +52,8 @@ import { versioned } from '@/lib/review';
 import { loadImmunityTimeline } from '@/lib/immunity-timeline.server';
 import { TIMELINE_PAGE_PATH, yearLabel, CATEGORY_LABEL, KIND_LABEL } from '@/lib/immunity-timeline';
 import { Md } from './_components/Markdown';
+import { HeroScene } from './look/HeroScene';
+import { YearDial } from './look/YearDial';
 
 // Title/description/OG come from the root layout defaults (they ARE the
 // site defaults); the home page only pins its canonical.
@@ -79,7 +81,7 @@ const OPEN_LETTER = {
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <div
-    className="text-xs uppercase tracking-[0.1em] text-muted-foreground font-sans mb-3"
+    className="home-kind text-xs uppercase tracking-[0.1em] text-muted-foreground font-sans mb-3"
     style={{ fontWeight: 600 }}
   >
     {children}
@@ -106,7 +108,6 @@ export default function Home() {
   // its title, standfirst and a spread of its entries, when its content is published and names this book
   const tl = loadImmunityTimeline();
   const timeline = plea && tl && tl.provenance.book_slug === plea.slug && tl.entries.length > 0 ? tl : null;
-  const spread = timeline ? Array.from({ length: Math.min(6, timeline.entries.length) }, (_, i) => timeline.entries[Math.round((i * (timeline.entries.length - 1)) / 5)]) : [];
   const leadFeatured = leadComp
     ? leadComp.sections
         .filter(s => s.featured)
@@ -121,15 +122,16 @@ export default function Home() {
 
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <main className="loe-home container mx-auto px-4 py-12">
         {/* ------------------------------------------------ 1. Hero */}
-        <section className="max-w-4xl mx-auto text-center pt-8 pb-16">
-          <Reveal>
+        <section className="home-hero max-w-4xl mx-auto text-center pt-8 pb-16">
+          <HeroScene />
+          <Reveal className="hero-kind">
             <Eyebrow>A public legal record</Eyebrow>
           </Reveal>
-          <Reveal delay={70}>
+          <Reveal delay={70} className="hero-name">
             <h1
-              className="font-serif text-foreground"
+              className="home-h1 font-serif text-foreground"
               style={{
                 fontSize: 'clamp(36px, 5.5vw, 60px)',
                 lineHeight: 1.05,
@@ -141,9 +143,9 @@ export default function Home() {
               The Laws of Existence
             </h1>
           </Reveal>
-          <Reveal delay={140}>
+          <Reveal delay={140} className="hero-lead">
             <p
-              className="font-serif text-muted-foreground mx-auto"
+              className="home-lead font-serif text-muted-foreground mx-auto"
               style={{
                 fontSize: 'clamp(17px, 2vw, 21px)',
                 lineHeight: 1.55,
@@ -156,8 +158,8 @@ export default function Home() {
               manuscripts of 1607 to the modern federal docket.
             </p>
           </Reveal>
-          <Reveal delay={210}>
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
+          <Reveal delay={210} className="hero-cta">
+            <div className="home-cta flex flex-col sm:flex-row justify-center gap-3">
               <Button
                 size="lg"
                 className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md"
@@ -182,13 +184,13 @@ export default function Home() {
 
         {/* ------------------------------ 1a. The article — the PDF itself, the first featured work (owner 2026-11-06) */}
         {article && articleReview && (
-          <section className="max-w-4xl mx-auto mb-16 -mt-4">
+          <section className="home-sec home-article max-w-4xl mx-auto mb-16 -mt-4">
             <Reveal>
-              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-4">
+              <div className="home-head flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-4">
                 <div className="min-w-0">
                   <Eyebrow>The article</Eyebrow>
                   <h2
-                    className="font-serif text-foreground"
+                    className="home-title font-serif text-foreground"
                     style={{ fontSize: 'clamp(22px, 2.6vw, 28px)', fontWeight: 580, letterSpacing: '-0.018em', lineHeight: 1.2 }}
                   >
                     <Link href={`/books/${article.slug}`} className="no-underline hover:underline underline-offset-4">
@@ -199,7 +201,7 @@ export default function Home() {
                 </div>
                 <Link
                   href={`/books/${article.slug}`}
-                  className="text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
+                  className="home-open text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
                   style={{ fontWeight: 500 }}
                 >
                   Open in review mode — the article beside the pages it cites
@@ -207,7 +209,7 @@ export default function Home() {
                 </Link>
               </div>
             </Reveal>
-            <Reveal delay={80}>
+            <Reveal delay={80} className="home-view">
               <BookPdfViewer
                 src={versioned(articleReview.pdf.file, articleReview.pdf.served ?? articleReview.pdf.sha256)}
                 bytes={articleReview.pdf.bytes}
@@ -221,13 +223,13 @@ export default function Home() {
         )}
 
         {/* ------------------------------ 1b. The open letter — the PDF itself, the second featured work since 2026-11-06 (first placed 2026-10-19) */}
-        <section className="max-w-4xl mx-auto mb-16 -mt-4">
+        <section className="home-sec home-letter max-w-4xl mx-auto mb-16 -mt-4">
           <Reveal>
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-4">
+            <div className="home-head flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-4">
               <div className="min-w-0">
                 <Eyebrow>Open letter · {OPEN_LETTER.date}</Eyebrow>
                 <h2
-                  className="font-serif text-foreground"
+                  className="home-title font-serif text-foreground"
                   style={{ fontSize: 'clamp(22px, 2.6vw, 28px)', fontWeight: 580, letterSpacing: '-0.018em', lineHeight: 1.2 }}
                 >
                   <Link href={OPEN_LETTER.href} className="no-underline hover:underline underline-offset-4">
@@ -246,7 +248,7 @@ export default function Home() {
               </div>
               <Link
                 href={OPEN_LETTER.href}
-                className="text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
+                className="home-open text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
                 style={{ fontWeight: 500 }}
               >
                 <FileText className="h-4 w-4 mr-1.5" />
@@ -255,7 +257,7 @@ export default function Home() {
               </Link>
             </div>
           </Reveal>
-          <Reveal delay={80}>
+          <Reveal delay={80} className="home-view">
             <BookPdfViewer
               src={versioned(OPEN_LETTER.pdf, OPEN_LETTER.sha256)}
               bytes={OPEN_LETTER.bytes}
@@ -268,13 +270,13 @@ export default function Home() {
 
         {/* ------------------------------ 2. The book — the PDF, read here (owner 2026-09-18) */}
         {plea && pleaReview && (
-          <section className="max-w-4xl mx-auto mb-16 -mt-4">
+          <section className="home-sec home-book max-w-4xl mx-auto mb-16 -mt-4">
             <Reveal>
-              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-4">
+              <div className="home-head flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-4">
                 <div className="min-w-0">
                   <Eyebrow>The book</Eyebrow>
                   <h2
-                    className="font-serif text-foreground"
+                    className="home-title font-serif text-foreground"
                     style={{ fontSize: 'clamp(22px, 2.6vw, 28px)', fontWeight: 580, letterSpacing: '-0.018em', lineHeight: 1.2 }}
                   >
                     {plea.title}
@@ -283,7 +285,7 @@ export default function Home() {
                 </div>
                 <Link
                   href={`/books/${plea.slug}`}
-                  className="text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
+                  className="home-open text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
                   style={{ fontWeight: 500 }}
                 >
                   Open in review mode — the book beside the pages it cites
@@ -291,7 +293,7 @@ export default function Home() {
                 </Link>
               </div>
             </Reveal>
-            <Reveal delay={80}>
+            <Reveal delay={80} className="home-view">
               <BookPdfViewer
                 src={versioned(pleaReview.pdf.file, pleaReview.pdf.served ?? pleaReview.pdf.sha256)}
                 bytes={pleaReview.pdf.bytes}
@@ -306,14 +308,14 @@ export default function Home() {
 
         {/* --------------------------------------------- 2b. The timeline read from the book (owner 2026-10-07) */}
         {timeline && (
-          <section className="max-w-4xl mx-auto mb-16 -mt-6">
+          <section className="home-sec home-tl max-w-4xl mx-auto mb-16 -mt-6">
             <Reveal>
-              <div className="rounded-xl border border-border bg-card shadow-sm p-6 sm:p-8">
-                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+              <div className="home-tl-card rounded-xl border border-border bg-card shadow-sm p-6 sm:p-8">
+                <div className="home-head flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
                   <div className="min-w-0">
                     <Eyebrow>The timeline, read from the book</Eyebrow>
                     <h2
-                      className="font-serif text-foreground"
+                      className="home-title font-serif text-foreground"
                       style={{ fontSize: 'clamp(22px, 2.6vw, 28px)', fontWeight: 580, letterSpacing: '-0.018em', lineHeight: 1.2 }}
                     >
                       <Link href={TIMELINE_PAGE_PATH} className="no-underline hover:underline underline-offset-4">{timeline.title}</Link>
@@ -321,7 +323,7 @@ export default function Home() {
                   </div>
                   <Link
                     href={TIMELINE_PAGE_PATH}
-                    className="text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
+                    className="home-open text-sm text-primary font-sans inline-flex items-center hover:text-primary/80 transition-colors"
                     style={{ fontWeight: 500 }}
                   >
                     Read the timeline — {timeline.entries.length} entries, {yearLabel(timeline.entries[0])} to {yearLabel(timeline.entries[timeline.entries.length - 1])}
@@ -331,17 +333,7 @@ export default function Home() {
                 <div className="font-serif text-foreground/90 mt-4 [&_p]:m-0 [&_p+p]:mt-2" style={{ fontSize: '1.0625rem', lineHeight: 1.65 }}>
                   <Md>{timeline.standfirst}</Md>
                 </div>
-                <ol className="mt-5 grid gap-1.5 list-none p-0 m-0 sm:grid-cols-2">
-                  {spread.map((e) => (
-                    <li key={e.id} className="text-sm font-sans leading-snug">
-                      <Link href={`${TIMELINE_PAGE_PATH}#${e.id}`} className="text-foreground hover:text-primary no-underline">
-                        <span className="font-serif text-foreground" style={{ fontWeight: 600 }}>{yearLabel(e)}</span>
-                        <span className="text-muted-foreground"> · {e.kind ? KIND_LABEL[e.kind] : CATEGORY_LABEL[e.category]} · </span>
-                        {e.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
+                <YearDial base={TIMELINE_PAGE_PATH} entries={timeline.entries.map((e) => ({ id: e.id, year: e.year, label: yearLabel(e), kind: e.kind ? KIND_LABEL[e.kind] : CATEGORY_LABEL[e.category], title: e.title }))} />
                 <p className="mt-4 text-xs text-muted-foreground font-sans">
                   Every entry is read at its own page and names the section and note of the book it rests on; the page can be filtered by type and category, and the data is served beside it as a file.
                 </p>
@@ -351,9 +343,9 @@ export default function Home() {
         )}
 
         {/* --------------------------------------------- 3. Prynne epigraph */}
-        <section className="max-w-4xl mx-auto mb-16">
+        <section className="home-sec home-epigraph max-w-4xl mx-auto mb-16">
           <Reveal>
-            <figure className="text-center px-4">
+            <figure className="home-quote text-center px-4">
               <blockquote>
                 <p
                   className="font-serif italic text-foreground/90 mx-auto"
@@ -378,11 +370,11 @@ export default function Home() {
         </section>
 
         {/* --------------------------------------- 4. From the archives */}
-        <section className="max-w-4xl mx-auto mb-16">
+        <section className="home-sec home-archives max-w-4xl mx-auto mb-16">
           <Reveal>
             <Eyebrow>From the archives</Eyebrow>
           </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="home-cards grid grid-cols-1 md:grid-cols-2 gap-4">
             {ARCHIVE_SHELF.map((a, i) => {
               const manifest = readArchiveManifest(a.id);
               const leafCount = manifest?.leaves?.length || 0;
@@ -395,13 +387,13 @@ export default function Home() {
                 <Reveal key={a.id} delay={i * 80}>
                   <Link
                     href={`/research/${a.id}`}
-                    className="group bg-card border border-border rounded-lg p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 flex flex-col h-full"
+                    className="home-card group bg-card border border-border rounded-lg p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 flex flex-col h-full"
                   >
                     <div className="flex items-start gap-3">
                       <ScrollText className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                       <div className="min-w-0">
                         <h3
-                          className="font-serif text-foreground group-hover:text-primary transition-colors"
+                          className="home-card-title font-serif text-foreground group-hover:text-primary transition-colors"
                           style={{ fontSize: '1.125rem', fontWeight: 580, letterSpacing: '-0.014em', lineHeight: 1.3 }}
                         >
                           {a.title}
@@ -414,7 +406,7 @@ export default function Home() {
                       </div>
                     </div>
                     {thumbSrc && (
-                      <div className="mt-4 rounded-md border border-border overflow-hidden bg-muted">
+                      <div className="home-thumb mt-4 rounded-md border border-border overflow-hidden bg-muted">
                         <img
                           src={thumbSrc}
                           alt={`${a.ref} — first leaf`}
@@ -439,20 +431,20 @@ export default function Home() {
         </section>
 
         {/* ------------------------------------ 5. Academic articles shelf */}
-        <section className="max-w-4xl mx-auto mb-16">
+        <section className="home-sec home-articles max-w-4xl mx-auto mb-16">
           <Reveal>
             <Eyebrow>The academic articles</Eyebrow>
           </Reveal>
           {lead && leadComp && (
             <Reveal>
-              <div className="bg-card border border-border rounded-xl shadow-sm p-8 md:p-10">
+              <div className="home-lead-card bg-card border border-border rounded-xl shadow-sm p-8 md:p-10">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-lg bg-primary/15 flex-shrink-0 hidden sm:block">
+                  <div className="home-badge p-3 rounded-lg bg-primary/15 flex-shrink-0 hidden sm:block">
                     <BookOpen className="h-6 w-6 text-primary" />
                   </div>
                   <div className="min-w-0">
                     <h2
-                      className="font-serif text-foreground"
+                      className="home-title font-serif text-foreground"
                       style={{ fontSize: '1.75rem', fontWeight: 580, letterSpacing: '-0.018em', lineHeight: 1.2 }}
                     >
                       {leadComp.title}
@@ -497,16 +489,16 @@ export default function Home() {
             </Reveal>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div className="home-cards grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             {leadComp &&
               cdoCards.map(({ entry, section }, i) => (
                 <Reveal key={entry.slug} delay={i * 80}>
                   <Link
                     href={sectionUrl(leadComp, section)}
-                    className="group bg-card border border-border rounded-lg p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 flex flex-col h-full"
+                    className="home-card group bg-card border border-border rounded-lg p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 flex flex-col h-full"
                   >
                     <h3
-                      className="font-serif text-foreground group-hover:text-primary transition-colors"
+                      className="home-card-title font-serif text-foreground group-hover:text-primary transition-colors"
                       style={{ fontSize: '1.125rem', fontWeight: 580, letterSpacing: '-0.014em', lineHeight: 1.3 }}
                     >
                       {section.title}
@@ -524,22 +516,22 @@ export default function Home() {
 
         {/* ------------------------------------- 6. Books in review mode */}
         {books.length > 0 && (
-          <section className="max-w-4xl mx-auto mb-16">
+          <section className="home-sec home-books max-w-4xl mx-auto mb-16">
             <Reveal>
               <Eyebrow>Books · review mode</Eyebrow>
             </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="home-cards grid grid-cols-1 md:grid-cols-2 gap-4">
               {books.map((b, i) => (
                 <Reveal key={b.slug} delay={i * 80}>
                   <Link
                     href={`/books/${b.slug}`}
-                    className="group bg-card border border-border rounded-lg p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 flex flex-col h-full"
+                    className="home-card group bg-card border border-border rounded-lg p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-200 flex flex-col h-full"
                   >
                     <div className="flex items-start gap-3">
                       <BookOpen className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                       <div className="min-w-0">
                         <h3
-                          className="font-serif text-foreground group-hover:text-primary transition-colors"
+                          className="home-card-title font-serif text-foreground group-hover:text-primary transition-colors"
                           style={{ fontSize: '1.125rem', fontWeight: 580, letterSpacing: '-0.014em', lineHeight: 1.3 }}
                         >
                           {b.title}
@@ -560,7 +552,7 @@ export default function Home() {
         )}
 
         {/* ------------------------ 7. Featured works — full inline reading */}
-        <section className="mb-8">
+        <section className="home-sec home-featured mb-8">
           <Reveal>
             <div className="max-w-4xl mx-auto">
               <Eyebrow>Featured works</Eyebrow>

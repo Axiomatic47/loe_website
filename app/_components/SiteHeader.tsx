@@ -47,11 +47,11 @@ const MORE_LINKS = [
 // Trigger styling tuned for the leather surface (overrides shadcn defaults)
 const triggerClass = (active: boolean) =>
   cn(
-    'bg-transparent px-3 h-9 text-sm font-medium transition-colors',
+    'nav-item bg-transparent px-3 h-9 text-sm font-medium transition-colors',
     'hover:bg-surface-leather-border/30 focus:bg-surface-leather-border/30',
     'data-[state=open]:bg-surface-leather-border/40',
     active
-      ? 'text-primary hover:text-primary focus:text-primary'
+      ? 'nav-item-on text-primary hover:text-primary focus:text-primary'
       : 'text-surface-leather-foreground/85 hover:text-surface-leather-foreground focus:text-surface-leather-foreground'
   );
 
@@ -122,7 +122,7 @@ export function SiteHeader({ className }: { className?: string }) {
             {/* Logo/Title */}
             <Link
               href="/"
-              className="text-xl font-serif tracking-tight text-surface-leather-foreground hover:text-primary transition-colors"
+              className="site-word text-xl font-serif tracking-tight text-surface-leather-foreground hover:text-primary transition-colors"
               style={{ letterSpacing: '-0.018em' }}
             >
               The Laws of Existence
@@ -226,7 +226,7 @@ export function SiteHeader({ className }: { className?: string }) {
               {/* Call to Action — terracotta */}
               <Button
                 size="sm"
-                className="ml-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+                className="nav-support ml-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                 asChild
               >
                 <Link href="/donate">Support</Link>

@@ -10,6 +10,7 @@ import React from 'react';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { ClosingQuote } from './ClosingQuote';
+import { LeafStrip } from '../look/LeafStrip';
 
 interface SitePageLayoutProps {
   children: React.ReactNode;
@@ -27,17 +28,18 @@ export function SitePageLayout({ children, className = '' }: SitePageLayoutProps
 
       {/* Paper texture: soft glow + dot grid + grain (see .bg-texture in index.css) */}
       <div
-        className="fixed inset-0 w-full h-full bg-texture pointer-events-none"
+        className="site-texture fixed inset-0 w-full h-full bg-texture pointer-events-none"
         style={{ zIndex: -1 }}
         aria-hidden="true"
       />
 
       {/* Fixed header */}
-      <div className="fixed top-0 left-0 right-0 z-50">
+      <div className="site-head fixed top-0 left-0 right-0 z-50">
         <SiteHeader />
       </div>
 
-      <div className="min-h-screen flex flex-col pt-16 pb-16">
+      <div className="site-body min-h-screen flex flex-col pt-16 pb-16">
+        <LeafStrip />
         <main id="main-content" className={`${className} flex-grow relative z-10 pt-8`}>
           {children}
         </main>
@@ -46,7 +48,7 @@ export function SitePageLayout({ children, className = '' }: SitePageLayoutProps
       </div>
 
       {/* Fixed footer */}
-      <div className="fixed bottom-0 left-0 right-0 z-50">
+      <div className="site-foot fixed bottom-0 left-0 right-0 z-50">
         <SiteFooter />
       </div>
     </>

@@ -9,7 +9,7 @@ import { HERO_QUOTES } from '@/data/heroQuotes';
 
 export function ClosingQuote() {
   return (
-    <section aria-label="Closing quotation" className="container mx-auto px-4 relative z-10">
+    <section aria-label="Closing quotation" className="closing-quote container mx-auto px-4 relative z-10">
       <div className="max-w-4xl mx-auto mt-16 mb-6 pt-10 border-t border-border">
         <HeroQuoteRotator
           quotes={HERO_QUOTES}

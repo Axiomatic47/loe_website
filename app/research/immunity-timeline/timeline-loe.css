@@ -6,23 +6,23 @@
    written out, because the shared stylesheet composes them with rgb(). Logic never lives here. */
 
 .tl-page {
-  --c-paper: 221 208 176;   /* --background  #DDD0B0 */
-  --c-rule: 160 145 115;    /* --border      #A09173 */
-  --c-muted: 70 62 50;      /* --muted-foreground #463E32 */
-  --c-accent: 184 84 54;    /* --primary     #B85436 */
-  --c-accent-ink: 184 84 54;/* --primary, as text */
-  --c-ink: 28 24 18;        /* --foreground  #1C1812 */
-  --c-card: 236 227 202;    /* --card        #ECE3CA */
+  --c-paper: 233 225 211;   /* --background */
+  --c-rule: 191 174 146;    /* --border */
+  --c-muted: 70 61 53;      /* --muted-foreground */
+  --c-accent: 142 57 31;    /* --primary */
+  --c-accent-ink: 142 57 31;/* --primary, as text */
+  --c-ink: 27 23 19;        /* --foreground */
+  --c-card: 246 242 233;    /* --card */
   color: hsl(var(--foreground));
 }
 .dark .tl-page {
-  --c-paper: 23 19 16;      /* #171310 */
-  --c-rule: 73 66 59;       /* #49423B */
-  --c-muted: 198 189 175;   /* #C6BDAF */
-  --c-accent: 222 126 91;   /* #DE7E5B */
-  --c-accent-ink: 222 126 91;
-  --c-ink: 240 234 220;     /* #F0EADC */
-  --c-card: 35 30 26;       /* #231E1A */
+  --c-paper: 23 20 18;
+  --c-rule: 76 68 61;
+  --c-muted: 198 191 179;
+  --c-accent: 233 142 109;
+  --c-accent-ink: 233 142 109;
+  --c-ink: 241 237 228;
+  --c-card: 34 30 27;
 }
 
 /* kirchner.ink's utility names, on this site's tokens */
