@@ -239,8 +239,8 @@ export function DocReaderView({
               <Alert className="mb-6 bg-amber-50 border-amber-300/70">
                 <AlertCircle className="h-5 w-5 text-amber-700" />
                 <AlertDescription className="text-amber-900 ml-2">
-                  <strong className="text-amber-800">Notice:</strong> The Complaint in this action (No. 9:26-cv-80296-DMM, S.D. Fla.) was dismissed without prejudice on June 24, 2026 for failure to meet the Rule 8/10 pleading standards.
-                  On June 30, 2026, Plaintiff filed a motion for a 90-day extension to file an amended complaint (through September 16, 2026), or in the alternative for voluntary dismissal without prejudice.
+                  <strong className="text-amber-800">Notice:</strong> The Complaint in this action (No. 9:26-cv-80296-DMM, S.D. Fla.) was dismissed without prejudice on June 8, 2026 for failure to meet the Rule 8/10 pleading standards.
+                  No amended complaint was filed. The case was dismissed without prejudice and closed on June 24, 2026.
                   The documents below are the filed court records.
                 </AlertDescription>
               </Alert>
