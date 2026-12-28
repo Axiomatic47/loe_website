@@ -1,10 +1,18 @@
-// src/components/DownloadAllPDFs.tsx
-import { useState } from 'react';
+// src/components/DownloadAllPDFs.tsx — every PDF of a case or an article as ZIP.
+//
+// The files are packed in the visitor's own browser, so the size matters: the
+// D.D.C. case is 448 files and about 1 GB. The button says the size, the ZIP is
+// saved in parts of about 200 MB (each part leaves memory before the next one is
+// fetched), the files are stored as they are (a PDF is already compressed), and
+// the closing word counts what was really saved.
+import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { useToast } from '@/components/ui/use-toast';
+
+const PART_BYTES = 200 * 1024 * 1024;
 
 interface Section {
   title: string;
@@ -14,15 +22,22 @@ interface Section {
 interface DownloadAllPDFsProps {
   sections: Section[];
   compositionTitle: string;
+  /** size of all the PDFs together, measured at build time */
+  totalBytes?: number;
 }
 
-export default function DownloadAllPDFs({ sections, compositionTitle }: DownloadAllPDFsProps) {
-  const [downloading, setDownloading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const { toast } = useToast();
+const sizeWords = (bytes: number) =>
+  bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : bytes >= 1e6 ? `${Math.round(bytes / 1e6)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
 
-  // Filter sections that have PDFs
-  const pdfSections = sections.filter(section => section.pdf_file);
+export default function DownloadAllPDFs({ sections, compositionTitle, totalBytes }: DownloadAllPDFsProps) {
+  const [progress, setProgress] = useState<number | null>(null);
+  const running = useRef<AbortController | null>(null);
+  const { toast } = useToast();
+  // a visitor who leaves the page does not go on downloading it
+  useEffect(() => () => running.current?.abort(), []);
+
+  const files = sections.filter((section): section is Section & { pdf_file: string } => Boolean(section.pdf_file));
+  const parts = totalBytes && totalBytes > PART_BYTES;
 
   // Archive name derives from the composition title, e.g.
   // "Kirchner v. Johnson et al. - Case Documents" → "Kirchner-v-Johnson-et-al-Case-Documents"
@@ -30,94 +45,82 @@ export default function DownloadAllPDFs({ sections, compositionTitle }: Download
     compositionTitle.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'Documents';
 
   const downloadAllPDFs = async () => {
-    if (pdfSections.length === 0) {
-      toast({
-        title: "No PDFs Found",
-        description: "This composition doesn't contain any PDF documents.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setDownloading(true);
+    const control = new AbortController();
+    running.current = control;
     setProgress(0);
+    const missed: string[] = [];
+    let saved = 0, part = 0, held = 0, inPart = 0;
+    let zip = new JSZip();
+
+    const savePart = async (last: boolean) => {
+      if (inPart === 0) return;
+      part += 1;
+      const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+      if (control.signal.aborted) return;
+      saveAs(blob, last && part === 1 ? `${archiveName}.zip` : `${archiveName}-part-${part}.zip`);
+      saved += inPart;
+      zip = new JSZip();
+      held = 0;
+      inPart = 0;
+    };
 
     try {
-      const zip = new JSZip();
-      const pdfFolder = zip.folder(archiveName);
-
-      // Download all PDFs and add to ZIP
-      for (let i = 0; i < pdfSections.length; i++) {
-        const section = pdfSections[i];
-        const pdfUrl = section.pdf_file;
-
-        if (!pdfUrl) continue;
-
+      for (let i = 0; i < files.length; i++) {
+        const { title, pdf_file } = files[i];
         try {
-          // Fetch the PDF
-          const response = await fetch(pdfUrl);
-          if (!response.ok) throw new Error(`Failed to fetch ${pdfUrl}`);
-
+          const response = await fetch(pdf_file, { signal: control.signal });
+          if (!response.ok) throw new Error(`${response.status}`);
           const blob = await response.blob();
-
-          // Extract filename from URL or use section title
-          const filename = pdfUrl.split('/').pop() || `document-${i + 1}.pdf`;
-
-          // Add to ZIP
-          pdfFolder?.file(filename, blob);
-
-          // Update progress
-          setProgress(Math.round(((i + 1) / pdfSections.length) * 100));
+          zip.file(`${archiveName}/${pdf_file.split('/').pop()?.split('?')[0] || `document-${i + 1}.pdf`}`, blob);
+          held += blob.size;
+          inPart += 1;
         } catch (error) {
-          console.error(`Failed to download ${section.title}:`, error);
-          toast({
-            title: "Download Warning",
-            description: `Failed to include: ${section.title}`,
-            variant: "destructive"
-          });
+          if (control.signal.aborted) return;
+          console.error(`Failed to download ${title}:`, error);
+          missed.push(title);
         }
+        setProgress(Math.round(((i + 1) / files.length) * 100));
+        if (held >= PART_BYTES) await savePart(i === files.length - 1);
       }
+      await savePart(true);
+      if (control.signal.aborted) return;
 
-      // Generate ZIP file
-      toast({
-        title: "Generating ZIP file...",
-        description: "Please wait while we package the documents."
-      });
-
-      const zipBlob = await zip.generateAsync({
-        type: 'blob',
-        compression: "DEFLATE",
-        compressionOptions: { level: 6 }
-      });
-
-      // Save the ZIP file
-      saveAs(zipBlob, `${archiveName}.zip`);
-
-      toast({
-        title: "Download Complete",
-        description: `Successfully downloaded ${pdfSections.length} documents as ZIP file.`
-      });
+      const inParts = part > 1 ? ` in ${part} ZIP files` : '';
+      if (saved === 0) {
+        toast({ title: 'Download failed', description: 'None of the documents could be fetched. Try again in a moment.', variant: 'destructive' });
+      } else if (missed.length > 0) {
+        toast({
+          title: `${saved} of ${files.length} documents saved${inParts}`,
+          description: `Not included: ${missed.slice(0, 3).join('; ')}${missed.length > 3 ? ` and ${missed.length - 3} more` : ''}. Open these from their own pages.`,
+          variant: 'destructive',
+        });
+      } else {
+        toast({ title: 'Download complete', description: `${saved} document${saved === 1 ? '' : 's'} saved${inParts}.` });
+      }
     } catch (error) {
+      if (control.signal.aborted) return;
       console.error('Error creating ZIP:', error);
       toast({
-        title: "Download Failed",
-        description: "An error occurred while creating the download package.",
-        variant: "destructive"
+        title: 'Download failed',
+        description: saved > 0
+          ? `The package could not be finished: ${saved} of ${files.length} documents were saved.`
+          : 'The package could not be made. The documents can be downloaded one by one from their pages.',
+        variant: 'destructive',
       });
     } finally {
-      setDownloading(false);
-      setProgress(0);
+      if (!control.signal.aborted) setProgress(null);
     }
   };
 
   return (
     <Button
       onClick={downloadAllPDFs}
-      disabled={downloading || pdfSections.length === 0}
+      disabled={progress !== null || files.length === 0}
       className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
       size="lg"
+      title={parts ? 'Saved as several ZIP files of about 200 MB each; your browser may ask once to allow them' : undefined}
     >
-      {downloading ? (
+      {progress !== null ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Downloading... {progress}%
@@ -125,7 +128,7 @@ export default function DownloadAllPDFs({ sections, compositionTitle }: Download
       ) : (
         <>
           <Download className="mr-2 h-4 w-4" />
-          Download All PDFs ({pdfSections.length} files)
+          Download All PDFs ({files.length} {files.length === 1 ? 'file' : 'files'}{totalBytes ? `, ${sizeWords(totalBytes)}` : ''})
         </>
       )}
     </Button>

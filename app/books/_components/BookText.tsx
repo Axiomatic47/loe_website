@@ -60,6 +60,7 @@ export function BookText({ children, citeBase = '', bare = false }: Props) {
             // footnote refs/backrefs keep their ids and data-* (remark-gfm)
             return <a href={href} {...rest} className="underline underline-offset-2 text-primary">{kids}</a>;
           },
+          table: ({ children: kids }) => <div className="overflow-x-auto"><table>{kids}</table></div>,
           code: ({ children: kids }) => <code className="font-mono text-[0.9em] bg-muted px-1 rounded">{kids}</code>,
         }}
       >

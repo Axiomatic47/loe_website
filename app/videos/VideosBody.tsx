@@ -2,7 +2,7 @@
 // (port of src/views/VideosPage.tsx; category filter + inline player state).
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Video, Play, Calendar, Clock } from 'lucide-react';
 import YouTubePlayer from '@/components/YouTubePlayer';
@@ -20,6 +20,12 @@ import { SitePageLayout } from '../_components/SitePageLayout';
 export const VideosBody: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<VideoCategory | 'all'>('all');
   const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
+
+  // a video pressed far down the page plays at its top: bring the player into view
+  const player = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selectedVideo) player.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [selectedVideo]);
 
   // Get videos that have been uploaded (have real YouTube IDs)
   const uploadedVideos = useMemo(() => getUploadedVideos(), []);
@@ -54,11 +60,13 @@ export const VideosBody: React.FC = () => {
   };
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
+    // the entry is a calendar day: read and written in UTC, so no time zone moves it to the day before
+    const date = new Date(`${dateString.slice(0, 10)}T00:00:00Z`);
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
+      timeZone: 'UTC'
     });
   };
 
@@ -88,6 +96,8 @@ export const VideosBody: React.FC = () => {
           {/* Category filters */}
           <div className="flex flex-wrap gap-2 mt-6">
             <button
+              type="button"
+              aria-pressed={selectedCategory === 'all'}
               onClick={() => setSelectedCategory('all')}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 selectedCategory === 'all'
@@ -101,6 +111,8 @@ export const VideosBody: React.FC = () => {
               categoryCounts[category] > 0 && (
                 <button
                   key={category}
+                  type="button"
+                  aria-pressed={selectedCategory === category}
                   onClick={() => setSelectedCategory(category)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                     selectedCategory === category
@@ -120,7 +132,7 @@ export const VideosBody: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Selected video player */}
         {selectedVideo && (
-          <div className="mb-12 bg-card rounded-xl p-6 border border-border">
+          <div ref={player} className="mb-12 scroll-mt-24 bg-card rounded-xl p-6 border border-border">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 {selectedVideo.exhibitNumber && (
@@ -140,6 +152,7 @@ export const VideosBody: React.FC = () => {
               </button>
             </div>
             <YouTubePlayer
+              key={selectedVideo.id}
               videoId={selectedVideo.youtubeId}
               title={selectedVideo.title}
               description={selectedVideo.description}
@@ -171,14 +184,14 @@ export const VideosBody: React.FC = () => {
               {filteredVideos.map((video) => (
                 <div
                   key={video.id}
-                  className="bg-card rounded-xl overflow-hidden border border-border hover:border-primary/40 hover:shadow-md transition-all group cursor-pointer"
-                  onClick={() => setSelectedVideo(video)}
+                  className="relative bg-card rounded-xl overflow-hidden border border-border hover:border-primary/40 hover:shadow-md focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/40 transition-all group cursor-pointer"
                 >
                   {/* Thumbnail */}
                   <div className="relative aspect-video bg-muted">
                     <img
                       src={`https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`}
-                      alt={video.title}
+                      alt=""
+                      loading="lazy"
                       className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
@@ -200,9 +213,17 @@ export const VideosBody: React.FC = () => {
                   {/* Info */}
                   <div className="p-4">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-foreground font-medium line-clamp-2 group-hover:text-primary transition-colors">
-                        {video.title}
-                      </h3>
+                      <h2 className="text-foreground font-medium line-clamp-2 group-hover:text-primary transition-colors">
+                        {/* the button covers the card, so a press anywhere on it plays the video */}
+                        <button
+                          type="button"
+                          className="text-left outline-none after:absolute after:inset-0 after:content-['']"
+                          onClick={() => setSelectedVideo(video)}
+                          aria-label={`Play: ${video.title}`}
+                        >
+                          {video.title}
+                        </button>
+                      </h2>
                       {video.exhibitNumber && (
                         <span className="px-2 py-0.5 bg-primary/15 text-primary text-xs font-mono rounded shrink-0">
                           {video.exhibitNumber}

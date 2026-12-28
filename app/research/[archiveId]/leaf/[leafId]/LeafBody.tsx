@@ -160,6 +160,16 @@ export const LeafBody = ({ archiveId, refLabel, leafLabel, manifest, leaf, prev,
     setSplit(50);
     localStorage.setItem(SPLIT_KEY, "50");
   };
+  // the divider by keyboard: the arrows move it, Home recenters
+  const onHandleKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const by = e.key === 'ArrowLeft' ? -2 : e.key === 'ArrowRight' ? 2 : 0;
+    if (e.key === 'Home') { e.preventDefault(); resetSplit(); return; }
+    if (!by) return;
+    e.preventDefault();
+    const next = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, split + by));
+    setSplit(next);
+    localStorage.setItem(SPLIT_KEY, String(Math.round(next)));
+  };
 
   const pdfUrl = activeTab ? `${archiveBase(archiveId)}/${activeTab.doc.pdf}` : null;
   const published = imagesPublished(manifest);
@@ -265,6 +275,7 @@ export const LeafBody = ({ archiveId, refLabel, leafLabel, manifest, leaf, prev,
               aria-orientation="vertical"
               aria-label="Resize the membrane/document split"
               title="Drag to resize · double-click to recenter"
+              aria-valuenow={Math.round(split)} aria-valuemin={SPLIT_MIN} aria-valuemax={SPLIT_MAX} tabIndex={0} onKeyDown={onHandleKey}
               onPointerDown={onHandleDown}
               onPointerMove={onHandleMove}
               onPointerUp={onHandleUp}

@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useModalWindow } from "@/hooks/useModalWindow";
 import { SitePageLayout } from "../_components/SitePageLayout";
 import type { TimelineEvent } from "./timeline-data";
 
@@ -34,6 +35,7 @@ export const TimelineBody = ({ events }: { events: TimelineEvent[] }) => {
     setIsModalOpen(false);
     setSelectedEvent(null);
   };
+  const box = useModalWindow<HTMLDivElement>(isModalOpen, closeModal);
 
   return (
     <SitePageLayout>
@@ -107,19 +109,27 @@ export const TimelineBody = ({ events }: { events: TimelineEvent[] }) => {
                   {/* Event card - UPDATED WITH DARK BACKGROUND */}
                   <div
                     className={cn(
-                      "bg-card rounded-lg p-6 border border-border",
+                      "relative bg-card rounded-lg p-6 border border-border",
                       "cursor-pointer transition-all duration-300 hover:shadow-md",
-                      "hover:border-primary/40"
+                      "hover:border-primary/40 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/40"
                     )}
-                    onClick={() => openModal(event)}
                   >
                     <div className="text-sm text-primary font-semibold mb-2">{event.date}</div>
-                    <div className="text-xl text-foreground mb-2 flex items-center">
-                      {event.title}
+                    <h2 className={cn("text-xl text-foreground mb-2 flex items-center", index % 2 !== 0 && "justify-end")}>
+                      {/* the button covers the card, so a press anywhere on it opens the event */}
+                      <button
+                        type="button"
+                        className="outline-none after:absolute after:inset-0 after:content-['']"
+                        style={{ textAlign: 'inherit' }}
+                        onClick={() => openModal(event)}
+                        aria-haspopup="dialog"
+                      >
+                        {event.title}
+                      </button>
                       {event.consciousness && (
-                        <span className="ml-2 w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+                        <span className="ml-2 w-2 h-2 shrink-0 bg-primary rounded-full animate-pulse" aria-hidden="true"></span>
                       )}
-                    </div>
+                    </h2>
                     <div className="text-muted-foreground text-sm font-semibold mb-3">{event.system}</div>
                     <div className="text-muted-foreground mb-4 leading-relaxed">{event.description}</div>
                     <div className={cn(
@@ -144,8 +154,8 @@ export const TimelineBody = ({ events }: { events: TimelineEvent[] }) => {
 
         {/* Modal */}
         {isModalOpen && selectedEvent && (
-          <div className="fixed inset-0 bg-card z-50 flex items-center justify-center p-4">
-            <div className="bg-card rounded-2xl border border-border p-8 shadow-md max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={closeModal}>
+            <div ref={box} role="dialog" aria-modal="true" aria-label={selectedEvent.title} onClick={(e) => e.stopPropagation()} className="bg-card rounded-2xl border border-border p-8 shadow-md max-w-2xl w-full max-h-[80vh] overflow-y-auto">
               <div className="flex justify-between items-start mb-4">
                 <h2 className="text-2xl text-foreground flex items-center">
                   {selectedEvent.title}
@@ -154,8 +164,11 @@ export const TimelineBody = ({ events }: { events: TimelineEvent[] }) => {
                   )}
                 </h2>
                 <button
+                  type="button"
                   onClick={closeModal}
-                  className="text-muted-foreground hover:text-foreground text-3xl"
+                  data-window-close
+                  aria-label="Close"
+                  className="text-muted-foreground hover:text-foreground text-3xl leading-none px-2"
                 >
                   ×
                 </button>

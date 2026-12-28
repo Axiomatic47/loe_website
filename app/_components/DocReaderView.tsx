@@ -18,6 +18,7 @@ import { PDFViewer, CollapsibleSummary, MediaGallery } from './client-islands';
 import { displayTitle } from './presentation';
 import { reviewHref } from '../casereview/review-link';
 import withdrawnKey from '@/data/withdrawn-signing-key.json';
+import pdfTotals from '@/data/pdfTotals.json';
 
 // Collection config — server copy of the vite reader's getCollectionConfig
 // (icons live in the sidebar island, keyed by collection). `unit` names one
@@ -273,6 +274,7 @@ export function DocReaderView({
                     description={section.description}
                     allSections={sections.map(s => ({ title: s.title, pdf_file: s.pdf_file }))}
                     compositionTitle={compositionDisplay}
+                    allBytes={(pdfTotals as Record<string, number>)[`${collection}/${compositionSlug}`]}
                     className="w-full"
                     headingLevel="h1"
                   />

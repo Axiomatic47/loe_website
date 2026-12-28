@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import { Button } from '@/components/ui/button';
 import { Code, Eye, Copy, Check, ZoomIn, X, AlertCircle, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useModalWindow } from '@/hooks/useModalWindow';
 import { liftMath, rehypeArticle } from '@/utils/markdownExtras';
 import { typesetMath } from '@/utils/mathjax';
 import { enhancedResolveImagePath, testImagePath } from '@/utils/imageDebugHelper';
@@ -225,6 +226,12 @@ const ImageGallery: React.FC<{ images: ImageData[]; position: string }> = ({ ima
     }
   }, [filteredImages, position]);
 
+  const closeModal = () => {
+    setSelectedImage(null);
+    setIsModalOpen(false);
+  };
+  const modalBox = useModalWindow<HTMLDivElement>(isModalOpen, closeModal);
+
   if (filteredImages.length === 0) {
     return null;
   }
@@ -232,11 +239,6 @@ const ImageGallery: React.FC<{ images: ImageData[]; position: string }> = ({ ima
   const openModal = (image: ImageData) => {
     setSelectedImage(image);
     setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setSelectedImage(null);
-    setIsModalOpen(false);
   };
 
   return (
@@ -255,7 +257,7 @@ const ImageGallery: React.FC<{ images: ImageData[]; position: string }> = ({ ima
                 className="w-full h-48 object-cover cursor-pointer transition-all duration-200 hover:scale-105"
                 onClick={() => openModal(image)}
               />
-              <div className="absolute inset-0 bg-card opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+              <div className="absolute inset-0 bg-card opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 flex items-center justify-center">
                 <Button
                   variant="outline"
                   size="sm"
@@ -277,12 +279,13 @@ const ImageGallery: React.FC<{ images: ImageData[]; position: string }> = ({ ima
           className="fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-[9999]"
           onClick={closeModal}
         >
-          <div className="relative max-w-4xl max-h-[90vh] w-full" onClick={(e) => e.stopPropagation()}>
+          <div ref={modalBox} role="dialog" aria-modal="true" aria-label={selectedImage.caption || selectedImage.alt || 'Picture'} className="relative max-w-4xl max-h-[90vh] w-full" onClick={(e) => e.stopPropagation()}>
             <Button
               variant="outline"
               size="icon"
               className="absolute top-4 right-4 z-[10000] bg-card text-foreground border-border hover:bg-card"
               onClick={closeModal}
+              data-window-close
               aria-label="Close picture"
             >
               <X className="h-4 w-4" />

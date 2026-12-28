@@ -280,7 +280,7 @@ export const ShadowDocketBody: React.FC<{
   const handleOpenNewTab = useCallback(() => {
     const file = selectedFile || selectedAnalysisFile;
     if (!file) return;
-    window.open(file.path, '_blank');
+    window.open(file.path, '_blank', 'noopener');
   }, [selectedFile, selectedAnalysisFile]);
 
   // Calculate total matching items for search results
@@ -523,7 +523,10 @@ export const ShadowDocketBody: React.FC<{
 
         {/* Toggle Sidebar Button */}
         <button
+          type="button"
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          aria-expanded={!sidebarCollapsed}
+          aria-label={sidebarCollapsed ? 'Show the list of cases' : 'Hide the list of cases'}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-card hover:bg-card
                    border border-border rounded-r-lg p-1.5 transition-all"
           style={{ left: sidebarCollapsed ? 0 : '320px' }}

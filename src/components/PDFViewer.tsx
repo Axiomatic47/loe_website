@@ -19,6 +19,8 @@ interface PDFViewerProps {
   className?: string;
   allSections?: Section[];
   compositionTitle?: string;
+  /** size of all the PDFs of allSections together */
+  allBytes?: number;
   /** the title's heading: h1 where the document is the page, h3 inside another page */
   headingLevel?: 'h1' | 'h3';
 }
@@ -30,6 +32,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
   className,
   allSections,
   compositionTitle,
+  allBytes,
   headingLevel: Heading = 'h3'
 }) => {
   const [loading, setLoading] = useState(true);
@@ -252,6 +255,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
             <DownloadAllPDFs
               sections={allSections}
               compositionTitle={compositionTitle || 'Documents'}
+              totalBytes={allBytes}
             />
           )}
         </div>
