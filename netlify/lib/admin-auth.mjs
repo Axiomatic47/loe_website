@@ -24,6 +24,19 @@ export function authConfig(env = process.env) {
   return { domain, clientId, clientSecret, admins, missing, issuer: `https://${domain}/` };
 }
 
+/** The host the callback and sign-out addresses are built with, never simply the
+ *  Host a request came with (WS-05): ADMIN_HOST when it is set; the request's host
+ *  when it is this site's own (Netlify's URL variable, with or without www) or one
+ *  of its deploys; the site's own address otherwise. */
+export function consoleHost(host, env = process.env) {
+  if (env.ADMIN_HOST) return env.ADMIN_HOST;
+  let own;
+  try { own = new URL(env.URL).host; } catch { return host; } // no site address known: a local run
+  const bare = x => x.replace(/^www\./, '');
+  const deploys = env.SITE_NAME ? `${env.SITE_NAME}.netlify.app` : null;
+  return bare(host) === bare(own) || (deploys && (host === deploys || host.endsWith(`--${deploys}`))) ? host : own;
+}
+
 // ---------------------------------------------------------------- encoding
 const b64u = buf => Buffer.from(buf).toString('base64url');
 const fromB64u = s => Buffer.from(s, 'base64url');
@@ -51,7 +64,8 @@ export function unsign(cfg, token) {
 
 export function readCookie(req, name) {
   const raw = (req.headers.get('cookie') ?? '').split(/;\s*/).find(c => c.startsWith(name + '='));
-  return raw ? decodeURIComponent(raw.slice(name.length + 1)) : null;
+  if (!raw) return null;
+  try { return decodeURIComponent(raw.slice(name.length + 1)); } catch { return null; } // "%zz" is no session, not a 500
 }
 // The SESSION cookie is SameSite=Strict: no cross-site request ever carries it.
 // The FLOW cookie must be Lax — the Auth0 callback is a cross-site navigation and

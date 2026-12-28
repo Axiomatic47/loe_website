@@ -38,16 +38,22 @@ export async function importFromForms(store, actor = 'console', req = null) {
   const forms = await api(`/sites/${siteId}/forms`);
   const form = forms.find(f => f.name === FORM_NAME);
   if (!form) return `No form named ${FORM_NAME} on this site.`;
-  const subs = await api(`/forms/${form.id}/submissions?per_page=100`);
   let n = 0;
-  for (const s of subs) {
-    const id = String(s.id);
-    if (!validId(s.id)) continue; // WS-01
-    if (await store.get(`pending/${id}`) || await store.get(`decided/${id}`)) continue;
-    const rec = toPending(s);
-    await store.set(`pending/${id}`, rec);
-    await writeAudit(store, { actor, action: 'imported', id, item_id: rec.item_id, collection: rec.collection, from: 'netlify-forms', to: 'pending', req, content: rec });
-    n += 1;
+  // newest first, 100 a page: an older page is read only when the one before it was
+  // full and held something new, so an ordinary load stays at one request
+  for (let pageNo = 1; pageNo <= 20; pageNo++) {
+    const subs = await api(`/forms/${form.id}/submissions?per_page=100&page=${pageNo}`);
+    const before = n;
+    for (const s of subs) {
+      const id = String(s.id);
+      if (!validId(s.id)) continue; // WS-01
+      if (await store.get(`pending/${id}`) || await store.get(`decided/${id}`)) continue;
+      const rec = toPending(s);
+      await store.set(`pending/${id}`, rec);
+      await writeAudit(store, { actor, action: 'imported', id, item_id: rec.item_id, collection: rec.collection, from: 'netlify-forms', to: 'pending', req, content: rec });
+      n += 1;
+    }
+    if (subs.length < 100 || n === before) break;
   }
   return `Imported ${n} submission(s) from Netlify Forms.`;
 }

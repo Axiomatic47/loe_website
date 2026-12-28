@@ -12,4 +12,6 @@ const env = { get: name => (typeof Netlify !== 'undefined' && Netlify.env ? Netl
 
 export default createHandler({ getStore: name => getStore(name), env, log: text => console.log(`hit: ${text}`) });
 
-export const config = { path: '/api/hit' };
+// 120 page views a minute from one address (WS-06): past it Netlify answers 429 at
+// the edge and nothing is written, so one program cannot fill the store or bend the counts
+export const config = { path: '/api/hit', rateLimit: { windowLimit: 120, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

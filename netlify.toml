@@ -94,6 +94,17 @@
     [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# the site's own fonts and MathJax: a file's name or folder carries its version
+[[headers]]
+  for = "/fonts/*"
+    [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/mathjax/*"
+    [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # pdf.js decoders, CMaps and standard fonts (copied from pdfjs-dist; versioned with the package)
 [[headers]]
   for = "/pdfjs/*"

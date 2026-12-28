@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// scripts/check-security.mjs — two gates of build:next; exit 1 names what is wrong.
+// scripts/check-security.mjs — three gates of build:next; exit 1 names what is wrong.
 // 1. The headers of the static files (netlify.toml, for = "/*") are the ones the pages carry
 //    (scripts/data/security-headers.json, sent by next.config.ts).
 // 2. No private key stands in a text the site serves (content/, public/). One did until 28 Dec 2026.
-//    A key inside a picture is not found here: look at a screenshot before it is published.
-import { readFileSync, readdirSync } from 'node:fs';
+//    A key inside a new picture is not found here: look at a screenshot before it is published.
+// 3. The 39 pictures that showed that key are still the covered copies (scripts/data/covered-pictures.json):
+//    the testimony tools copy pictures from the originals and would bring it back.
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,3 +35,8 @@ const shown = ['content', 'public'].flatMap((dir) => readdirSync(join(root, dir)
 });
 if (shown.length) { console.error(`✗ a private key stands in ${shown.length} served file(s):\n  ${shown.join('\n  ')}`); process.exit(1); }
 console.log(`✓ no private key in ${texts} served text files`);
+
+const { pictures } = JSON.parse(read('./data/covered-pictures.json'));
+const back = Object.entries(pictures).filter(([f, sha]) => existsSync(join(root, f)) && createHash('sha256').update(readFileSync(join(root, f))).digest('hex') !== sha);
+if (back.length) { console.error(`✗ ${back.length} picture(s) in which the withdrawn private key was covered are not the covered copy any more:\n  ${back.map(([f]) => f).join('\n  ')}`); process.exit(1); }
+console.log(`✓ the ${Object.keys(pictures).length} covered pictures are the covered copies`);

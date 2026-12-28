@@ -8,7 +8,7 @@
 // moment AUTH0_* + ADMIN_EMAILS are set the route answers 404 and the console
 // asks for the variable to be deleted (docs/ADMIN_CONSOLE_SECURITY_PLAN.md §2.2).
 import { timingSafeEqual } from 'node:crypto';
-import { authConfig, session, csrfToken, csrfOk, beginLogin, completeLogin, logoutLocation, logoutCookies, sessionCookie } from '../lib/admin-auth.mjs';
+import { authConfig, consoleHost, session, csrfToken, csrfOk, beginLogin, completeLogin, logoutLocation, logoutCookies, sessionCookie } from '../lib/admin-auth.mjs';
 import { page, redirect, flashFrom } from '../lib/admin-ui.mjs';
 import { handleReadings, readingsCounts, recentActivity } from '../lib/readings-moderation.mjs';
 import { handleAnalytics, analyticsSummary } from '../lib/analytics-report.mjs';
@@ -16,7 +16,12 @@ import { escapeHtml as h } from '../lib/readings-format.mjs';
 
 const passphraseActive = cfg => Boolean(process.env.MODERATION_KEY) && cfg.missing.length > 0;
 
-const origin = url => `https://${process.env.ADMIN_HOST || url.host}`;
+const origin = url => `https://${consoleHost(url.host)}`;
+
+// The sign-in page answers strangers, so it repeats only words this file sends
+// there; a link with words of its own in ?m= shows none of them.
+const SIGN_IN_WORDS = [/^Please sign in\.$/, /^That passphrase did not match\.$/, /^Not configured(\.|: [A-Z0-9_, ]+)$/];
+const signInFlash = url => { const f = flashFrom(url); return SIGN_IN_WORDS.some(re => re.test(f.flash)) ? f : { flash: '', flashBad: false }; };
 
 function passphraseOk(given) {
   const key = process.env.MODERATION_KEY;
@@ -31,7 +36,7 @@ function signInPage(cfg, url) {
 ${configured ? '<p><a class="btn pub" href="/admin/login">Sign in</a></p>' : `<div class="card"><b class="warn">Auth0 sign-in is not configured.</b><br><small>Missing: ${h(cfg.missing.join(', '))}. Set them as environment variables in the Netlify dashboard and redeploy.</small></div>`}
 ${configured && process.env.MODERATION_KEY ? '<p><small class="warn">MODERATION_KEY is still set. It no longer signs anyone in; delete the variable in the Netlify dashboard.</small></p>' : ''}
 ${passphraseActive(cfg) ? `<details style="margin-top:2rem"><summary><small>Emergency passphrase (Auth0 not configured)</small></summary><form method="post" action="/admin/passphrase" class="card" style="display:grid;gap:.75rem;max-width:28rem;margin-top:.75rem"><label>Passphrase<br><input type="password" name="passphrase" autocomplete="current-password" required></label><div><button type="submit">Sign in</button></div></form></details>` : ''}`;
-  return page({ title: 'Console — sign in', body, ...flashFrom(url) });
+  return page({ title: 'Console — sign in', body, ...signInFlash(url) });
 }
 
 async function home(url, sess, csrf, cfg, deployContext) {
@@ -108,4 +113,6 @@ const handler = async (req, context) => {
 };
 
 export default handler;
-export const config = { path: ['/admin', '/admin/*'] };
+// 60 requests a minute from one address (WS-04): far above what the owner's own
+// use makes, and a guesser of anything here is cut off at the edge with a 429
+export const config = { path: ['/admin', '/admin/*'], rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
