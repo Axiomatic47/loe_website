@@ -70,6 +70,8 @@ The other themes and their picker stand on the local branch `themes` (d8a4a576),
   `@netlify/plugin-nextjs`, since 2026-07-21). The Vite SPA still builds as a
   gate (`npm run build`) but does not deploy; `/books` exists only in `app/`.
   `studio-site.json` launches Next for the Studio's SITES preview.
+  It does so through `scripts/studio-serve.mjs`, which adds the Studio's comment picker to
+  that preview's pages alone; a published page never carries it.
 - A reviewed book (`/books/<slug>`) is the book's PDF beside the pages it cites,
   ported from kirchner.ink: `scripts/import-books.mjs <slug>` (slug REQUIRED)
   reads the research library's **Pinned Citation Extracts** lane by header name
