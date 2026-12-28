@@ -226,7 +226,7 @@ export const ContactBody = () => {
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-lg font-medium text-foreground mb-1">Email</h3>
-                  <a href="mailto:contact@lawsofexistence.com" className="break-words text-primary hover:underline">contact@lawsofexistence.com</a>
+                  <a href="mailto:contact@lawsofexistence.com" className="text-sm sm:text-base text-primary hover:underline">contact@<wbr />lawsofexistence.com</a>
                 </div>
               </div>
             </div>
