@@ -26,7 +26,7 @@ decision recorded.
 | The session | A signed cookie (`loe_admin`): `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/admin`, eight hours. | `netlify/lib/admin-auth.mjs:13` |
 | The console's writes | Every POST carries a token bound to the session; a decision's id is cut to `[A-Za-z0-9_-]` before it is a key. | `netlify/functions/admin.mjs`, `netlify/lib/readings-moderation.mjs` |
 | The console's pages | Built on the server, every value through one escape; a policy of their own: `default-src 'none'`, no script, no image, no frame, `form-action 'self'`, `frame-ancestors 'none'`. | `netlify/lib/admin-ui.mjs:40` |
-| The public pages | A static export: no server code on a visitor's path but the hit beacon. HSTS, `nosniff`, `X-Frame-Options`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy` (`base-uri` and `form-action` are not in the policy here: WS-03). | `netlify.toml` |
+| The public pages | Prerendered by Next and sent by its server handler on Netlify; no visitor's input reaches it. HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and one content policy (`base-uri`, `form-action`, `frame-ancestors`, `object-src 'none'`) on every page and every file (until 28 Dec 2026 on the files alone: third pass). | `scripts/data/security-headers.json`, `next.config.ts`, `netlify.toml` |
 | Analytics | First-party: a salted daily hash, no address kept, no cookie; a hit from another host's page is refused. | `netlify/lib/analytics-hit.mjs:58` |
 | Published answers | Carry no contact detail; the contact stays in the private store. | `netlify/lib/readings-format.mjs` |
 | Raw HTML | One `dangerouslySetInnerHTML`, through DOMPurify with `span` and `class` alone allowed. | `src/components/FormalLogicRenderer.tsx:50`, `:60` |
@@ -35,13 +35,13 @@ decision recorded.
 
 | Id | Severity | Finding | Status |
 |---|---|---|---|
-| WS-01 | High if the function answers a direct POST (not tried), else Low | The form webhook writes any key of the site's private stores: the id it is sent becomes a path | Remedies 1 and 3 fixed `2414d6eb`; remedy 2 open; the direct POST still not tried |
-| WS-02 | Medium | A private-key block stands in six tracked files, one of them published | Open |
-| WS-03 | Medium | The pages' policy allows `eval`, inline script and any script on cdn.jsdelivr.net | Part: `object-src 'none'` `2414d6eb`; the hashes open |
-| WS-04 | Low | The emergency passphrase has a delay and no count of tries | Open |
-| WS-05 | Low | The sign-in's return address is built from the request's `Host` unless `ADMIN_HOST` is set | Open |
-| WS-06 | Low | The hit beacon writes one record for every POST, with no limit | Open |
-| WS-07 | Info | Sign-out is a plain GET; a session cannot be ended from the server | Open |
+| WS-01 | High if the function answers a direct POST (not tried), else Low | The form webhook writes any key of the site's private stores: the id it is sent becomes a path | Remedies 1 and 3 fixed `2414d6eb`; **settled 28 Dec 2026**: the live function answers a stranger 403, so the door is shut and this is Low |
+| WS-02 | Medium | A private-key block stands in six tracked files, one of them published | **Fixed 28 Dec 2026** `51453a6f` (the owner: "Hide it and add a notice"); the key also stood in 13 pictures; see the third pass |
+| WS-03 | Medium | The pages' policy allows `eval`, inline script and any script on cdn.jsdelivr.net | **Fixed 28 Dec 2026** `1e43adff`, `919f8e5e`: no `eval`, no CDN, on every page; `'unsafe-inline'` stays for Next's own scripts |
+| WS-04 | Low | The emergency passphrase has a delay and no count of tries | **Bounded 28 Dec 2026** `af8b8900`: 60 requests a minute an address; the live console offers Auth0 alone, no passphrase form |
+| WS-05 | Low | The sign-in's return address is built from the request's `Host` unless `ADMIN_HOST` is set | **Fixed 28 Dec 2026** `af8b8900`: the return address is one of this site's own, whatever `Host` says |
+| WS-06 | Low | The hit beacon writes one record for every POST, with no limit | **Bounded 28 Dec 2026** `af8b8900`: 120 hits a minute an address, a body of 8 KB at most |
+| WS-07 | Info | Sign-out is a plain GET; a session cannot be ended from the server | Recorded: a decision, no change |
 | WS-08 | High | A link can put markup into the review window's status line; it runs as the site, the console's session included | Fixed `ad391706` (the Studio's `b42c8eaf4`, synced); live when `main` is deployed |
 
 ### WS-01: the form webhook's id
@@ -181,3 +181,31 @@ The pages and components beyond their raw-HTML sinks; `scripts/` (build-time, th
 builder); the deploy's environment and Auth0's tenant settings (callback list, who may sign up); the donate page and
 PayPal's flow; the testimony pipeline (`testimonies/`, `testimony_queue/`, what it publishes and how a signature is
 shown); `src/main.tsx` and what else of the earlier Vite app is still built; the tests.
+
+## Third pass, 28 Dec 2026 (admin 8eff53a8, on the owner's word: "a deep review of the site for bugs, security and any needed updates")
+
+**Scope.** Every page and component of the Next site, the console, the beacon, the packages, the served files. 1,328
+page addresses and 3,168 links and files read on a local build; 135 pages opened in WebKit at 1440 and 390; the live
+site read with plain requests alone. Nothing was submitted, no console session was opened.
+
+| Id | Severity | Finding | Status |
+|---|---|---|---|
+| WS-09 | Medium | No page of the live site carried a security header. `netlify.toml`'s `[[headers]]` reach only static files, and since the cutover of 21 Jul 2026 a page comes from the Next server handler | Fixed `1e43adff`: `next.config.ts` sends them; `scripts/check-security.mjs` fails the build when the two lists differ |
+| WS-10 | High | The private key of WS-02 is a working key whose public half stands in 49 served files, and 13 screenshots (39 files, seven testimonies) showed it as a picture | Fixed `51453a6f`: "private key removed" in the file and the page, the pictures covered in the served copies, a notice on the pages that rely on the key. The build fails on a private-key block in served text and on a covered picture that changes back (`af8b8900`) |
+| WS-11 | High | Known faults in the packages: 28 advisories (3 critical, 9 high), Next, React and DOMPurify among them | Fixed: next 16.5.3, react 19.3.1, dompurify 3.5, react-router 7, rimraf 6.1.6; `npm audit` 0. `@netlify/plugin-nextjs` 5.16.13 goes with it: 5.15 does not know the cache keys and manifests of Next 16.3 and later |
+| WS-12 | Low | Fonts came from Google and MathJax from jsDelivr on every page; the privacy policy named neither | Fixed `919f8e5e`: both ship from the site |
+| WS-13 | Low | The contact form, pressed before its script ran, put name, address and message into the page's address | Fixed `58c5a3db`: the form has its own POST address |
+| WS-14 | Low | A cookie with a bad `%` made the console answer 500; the sign-in page repeated any words given in its address | Fixed `af8b8900`: the cookie is read as absent; the page speaks from a list of its own words |
+
+**What stays true of the key (WS-02, WS-10).** It was public for months: whoever copied it has it, and this repository's
+history still holds it (no history is rewritten: R6). A signature by it proves nothing about who signed, which is what
+the notice says. The unserved originals under `testimonies/` and `testimony_queue/` are untouched. The tools that build
+a testimony copy its pictures from those originals into `public/uploads/data`: the build's picture check is what stops
+an uncovered one from coming back.
+
+**BP-1, BP-3 and BP-5** stay open. **BP-4** is done (`/.well-known/security.txt`, renewed before 1 Dec 2027). **To read after
+the deploy:** Netlify skips a rate limit it cannot use without failing the deploy, so the deploy's log is where the two
+limits are confirmed.
+
+**Owed in the two sister sites** (`jk_website`, `ink_site`): WS-05, WS-06 and WS-14 are in the shared `netlify/` tree;
+whether their pages carry their headers (WS-09) is to be read there.
