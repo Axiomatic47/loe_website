@@ -220,13 +220,13 @@ export const ContactBody = () => {
           {/* Quick Contact Info */}
           <div className="mb-12">
             <div className="flex justify-center">
-              <div className="flex items-center p-6 bg-card/80 rounded-lg border border-border hover:bg-card transition-all duration-300">
-                <div className="p-3 bg-primary/15 rounded-full mr-4">
+              <div className="flex min-w-0 max-w-full items-center p-4 sm:p-6 bg-card/80 rounded-lg border border-border hover:bg-card transition-all duration-300">
+                <div className="shrink-0 p-3 bg-primary/15 rounded-full mr-3 sm:mr-4">
                   <MailIcon className="w-6 h-6 text-primary" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-lg font-medium text-foreground mb-1">Email</h3>
-                  <p className="text-primary">contact@lawsofexistence.com</p>
+                  <a href="mailto:contact@lawsofexistence.com" className="break-words text-primary hover:underline">contact@lawsofexistence.com</a>
                 </div>
               </div>
             </div>
