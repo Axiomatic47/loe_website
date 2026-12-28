@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 import { ROOT, READING_COLLECTIONS, loadCollection } from './lib/content-model.mjs';
 
-const ORIGIN = 'https://lawsofexistence.com';
+const ORIGIN = 'https://www.lawsofexistence.com';
 
 // Static, always-valid entry points (grids, case landings, feature + legal pages).
 const STATIC_ROUTES = [
@@ -150,7 +150,7 @@ console.log(`books: ${booksTotal} URL(s)`);
 let readingsTotal = 0;
 const readingsDir = join(ROOT, 'content', 'readings');
 try {
-  const files = readdirSync(readingsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.answers.json') && !f.endsWith('.meta.json')).sort();
+  const files = readdirSync(readingsDir).filter((f) => f.endsWith('.json') && !f.startsWith('_') && !f.endsWith('.answers.json') && !f.endsWith('.meta.json')).sort();
   if (files.length) {
     urls.push({ loc: `${ORIGIN}/research/open-readings`, priority: '0.7', lastmod: lastmodForPath('content/readings') });
     urls.push({ loc: `${ORIGIN}/research/acknowledgements`, priority: '0.4', lastmod: lastmodForPath('content/readings') });

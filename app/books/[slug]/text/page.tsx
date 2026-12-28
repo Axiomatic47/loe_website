@@ -37,7 +37,7 @@ export default async function BookTextPage({ params }: Params) {
   const versions = readVersions(slug);
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-6">
+      <div className="container mx-auto px-4 py-6">
         <Link href={`/books/${b.slug}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors no-underline mb-6 font-sans">
           <ArrowLeft className="h-4 w-4" /> {b.title} — review mode
         </Link>
@@ -60,7 +60,7 @@ export default async function BookTextPage({ params }: Params) {
             <BookText citeBase={`/books/${b.slug}`}>{text}</BookText>
           </section>
         </div>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

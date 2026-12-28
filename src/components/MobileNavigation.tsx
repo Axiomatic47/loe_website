@@ -64,6 +64,8 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({
         <div className="sticky top-1/2 -translate-y-1/2 pointer-events-auto">
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            aria-label={isSidebarOpen ? 'Close the document list' : 'Open the document list'}
+            aria-expanded={isSidebarOpen}
             className={cn(
               "transition-transform duration-300",
               isSidebarOpen && "translate-x-64"
@@ -85,6 +87,7 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({
 
         {/* Navigation Panel */}
         <div
+          inert={!isSidebarOpen}
           className={cn(
             "fixed top-16 left-0 w-64 h-[calc(100vh-4rem)]",
             "bg-card",

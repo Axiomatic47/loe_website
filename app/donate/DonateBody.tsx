@@ -148,7 +148,7 @@ const PayPalDonationButton = ({
 
             } catch (error) {
               if (process.env.NODE_ENV !== 'production') console.error('Error capturing payment:', error);
-              alert('There was an error processing your donation. Please try again.');
+              alert(NOT_CONFIRMED);
             }
           },
 
@@ -210,6 +210,16 @@ const PayPalDonationButton = ({
   );
 };
 
+/** The amount typed, as PayPal takes it ("12.50"), or null when it is no amount from $1 to $10,000. */
+const asAmount = (typed: string): string | null => {
+  const n = Number(typed);
+  return typed.trim() && Number.isFinite(n) && n >= 1 && n <= 10000 ? n.toFixed(2) : null;
+};
+
+// said when PayPal gives no answer to the last step: the payment may or may not have gone through
+const NOT_CONFIRMED =
+  'PayPal did not confirm the payment. Please look in your PayPal account before you try again, so that you do not pay twice.';
+
 // Custom amount component with PayPal integration
 const CustomAmountDonation = () => {
   const [customAmount, setCustomAmount] = useState("");
@@ -219,16 +229,17 @@ const CustomAmountDonation = () => {
   const buttonRendered = useRef(false);
 
   const handleShowPayPal = useCallback(() => {
-    const amount = parseFloat(customAmount);
-    if (!customAmount || amount <= 0) {
-      alert("Please enter a valid amount");
-      return;
-    }
-    if (amount > 10000) {
+    if (Number(customAmount) > 10000) {
       alert("For donations over $10,000, please contact us directly at joseph@lawsofexistence.com");
       return;
     }
+    const amount = asAmount(customAmount);
+    if (!amount) {
+      alert("Please enter an amount of $1 or more");
+      return;
+    }
 
+    setCustomAmount(amount); // what is shown is what is charged
     setShowPayPal(true);
     setIsLoading(true);
     buttonRendered.current = false;
@@ -281,7 +292,7 @@ const CustomAmountDonation = () => {
 
             } catch (error) {
               if (process.env.NODE_ENV !== 'production') console.error('Error capturing payment:', error);
-              alert('There was an error processing your donation. Please try again.');
+              alert(NOT_CONFIRMED);
             }
           },
 
@@ -319,6 +330,7 @@ const CustomAmountDonation = () => {
           <input
             type="number"
             placeholder="Enter amount"
+            aria-label="Donation amount in US dollars"
             className="flex-1 px-4 py-2 bg-card border border-border rounded text-foreground
                        placeholder-muted-foreground/70 focus:outline-none focus:border-primary"
             value={customAmount}

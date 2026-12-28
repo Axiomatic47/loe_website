@@ -1,3 +1,5 @@
+> Note, 28 December 2026: the private key printed in this record was removed from the published copy. Nothing else was changed, but the file no longer matches the size and hash given for it in the package manifest.
+
 async function createSignedTestimony() {
     // 1. Content ONCE (single source of truth)
     const testimonyContent = `# Expert Witness Testimony: Systematic Constitutional Crisis and Platform Suppression
@@ -230,34 +232,7 @@ I provide this testimony with full recognition of its significance for constitut
     console.log("✅ Hash:", hashHex);
 
     // 3. Sign immediately
-    const privateKeyPem = `-----BEGIN PRIVATE KEY-----
-MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDLk64h7c+2bOCX
-b4HQ+4qCRXv55X/xe4F2vzvBsmn73x3AOFdHv6cG8gmpkNiTJvuIv2rR0u5CE28C
-HmP2mIffqyiBWzV7EQ5KMY1aQPCsOmVHrE5HmaPSvDAHx/VJvwNY0ig8Iet4dDFx
-z3jydhLkDN0s2FZBBgSXzzqtmqW3m70rB4h+iNjcNpVKEO0vWa3pKkWJg+basgxy
-QWBBzKp2rPOr0dq/qYgroglvbRB5Bzbyf8W93syCRCg4NddIwNWjg55XqMNP1VAW
-yf0EsHelt1uw2oYnAuqH0rBs65Voqe0rTfJOzTAQq5Lv1EErg1rAoSqhd4Vd+oIR
-Gd0RB7pFAgMBAAECggEAQ2AbD4ufZSbfpf73nezCSJ8qiuhT0d4oWN6trkuYHA4Z
-0JZU/KAHbZsJa59OrlUGhpmjhtIinKfF45OfTevpfDMvcrB3IMXiTtfbinVXsgiZ
-oID8X2IQABzcYJbjLYcUWn8jZdNsFS+PdbVOuCAv3F4NjVwEH/0X5A5nwzEdi4he
-g1lYgBiwXFDAj1ZOd2tsB7iwq7H+7j/7SOiZV0tUpTcdtNIKUQXMxhnGFHQOSPik
-yqfekcr8IYoiysSnuoBg1ZBKY9/nEWtcyRBXKXuFgCGU7rC3LZB+Ld7/PPSUwnS0
-rDvdSPgYKPWeCZaewk7/hhDRvzv5uwwrI//4IBXleQKBgQDrSQi75zI6Ckdwxj8J
-nMyUtSqL1YVADGtlTgT3/iq1gIacaR+ftta8zOP/QdT8l7cKXyoohBXykZAKACfP
-3ORigeWOO9NavHmJ1IvTWpaUCE3ie7uRUvrswPNA9+mCJYqIwV6/L0FT5DFoTl8Q
-G64g/D2CqVlscX0WOjY4iIemBwKBgQDdf/zRb9UjwObMs7R0lVaBemGu1xB9Zipn
-HQOcIFu7T5HUKDzT6ewyOEJYeW+6NwNjg3Cy2iohPu22D75O0FkL7e6a2+gp40f3
-lsKiH+hIXdqH0OWSxLEOS9n4Lgdp1ZmhimKovSSY0LPGgZUyR0LZ0oxmsyVhSSRh
-MQBYZ8JqUwKBgE+fHYeJC6Q8ikSNshNsroa8cDN2BGvSSB22M1RA/O8DGYqgwITp
-+O1XYOimvI7mQJkP71JasJqvy9C2kMJ0/Ayh7K8fa7zO/0o3VUIm68IYtVKpkKXz
-MNshyK/5tVnHnoP8/DUypqbfGCE2NFFdLKYY9i/bY1mhZjU5adPj0BPNAoGBAN0O
-pMRotfDOzgixuIE5oXHrL54MqTpdQihSfo3MhYA08zcnST29Eas1FpGx8F2KFem0
-/j6hGLbBVQAESkviB1yugxkuK0/SsrpYTbr72RiQAk7VnqiRgJrh/JGBboijUoYz
-1C7PRbz1XNXZ8YqSMBev18uPMtka5CHTg6K3OwJdAoGAUOqhXOCJPz6RdO5XPTbN
-Ng5ZUufNiFJZJ9yEKR3Aul/SqZ5SLM90YcmOBTIqJZz4WIj0QXSA4Pd4+nle5YEd
-IUh7N6TXTXA2LggoE/S45+eEN78eXJcTbH34K98ga7aCjO+AFCwsb4Zit9oM8x8K
-yzUQyD2nPjRLs9agBYx/DC0=
------END PRIVATE KEY-----`;
+    const privateKeyPem = `[PRIVATE KEY REMOVED from this published copy on 28 December 2026. It was public before that date, so a signature made with it does not by itself prove who signed.]`;
     
     function pemToBinary(pem) {
         const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/\s/g, '');

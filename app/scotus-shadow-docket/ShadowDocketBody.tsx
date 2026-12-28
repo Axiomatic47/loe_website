@@ -280,7 +280,7 @@ export const ShadowDocketBody: React.FC<{
   const handleOpenNewTab = useCallback(() => {
     const file = selectedFile || selectedAnalysisFile;
     if (!file) return;
-    window.open(file.path, '_blank');
+    window.open(file.path, '_blank', 'noopener');
   }, [selectedFile, selectedAnalysisFile]);
 
   // Calculate total matching items for search results
@@ -523,7 +523,10 @@ export const ShadowDocketBody: React.FC<{
 
         {/* Toggle Sidebar Button */}
         <button
+          type="button"
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          aria-expanded={!sidebarCollapsed}
+          aria-label={sidebarCollapsed ? 'Show the list of cases' : 'Hide the list of cases'}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-card hover:bg-card
                    border border-border rounded-r-lg p-1.5 transition-all"
           style={{ left: sidebarCollapsed ? 0 : '320px' }}
@@ -568,6 +571,7 @@ export const ShadowDocketBody: React.FC<{
                       size="sm"
                       onClick={() => setZoom(prev => Math.max(prev - 25, 50))}
                       disabled={zoom <= 50}
+                      aria-label="Zoom out"
                       className="h-7 w-7 p-0 text-foreground hover:bg-secondary/60"
                     >
                       <ZoomOut className="w-4 h-4" />
@@ -578,6 +582,7 @@ export const ShadowDocketBody: React.FC<{
                       size="sm"
                       onClick={() => setZoom(prev => Math.min(prev + 25, 200))}
                       disabled={zoom >= 200}
+                      aria-label="Zoom in"
                       className="h-7 w-7 p-0 text-foreground hover:bg-secondary/60"
                     >
                       <ZoomIn className="w-4 h-4" />
@@ -606,6 +611,7 @@ export const ShadowDocketBody: React.FC<{
                     variant="ghost"
                     size="sm"
                     onClick={clearSelection}
+                    aria-label="Close this case"
                     className="text-muted-foreground/80 hover:text-foreground hover:bg-secondary/60"
                   >
                     <X className="w-4 h-4" />

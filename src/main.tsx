@@ -1,6 +1,7 @@
 // src/main.tsx - Enhanced with Constitutional support and proper initialization
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import './fonts.css';
 import './index.css';
 
 // Initialize application with proper error handling and constitutional support

@@ -1,10 +1,12 @@
 // src/components/MediaGallery.tsx
-// Complete MediaGallery component optimized for full-width scrollable screenshots
+// The pictures of a section, full width (they are long screenshots), and a
+// window that shows them one under the other, opened at the picture pressed.
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { X, Download, Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useModalWindow } from '@/hooks/useModalWindow';
 
 export interface MediaItem {
   id: string;
@@ -24,87 +26,47 @@ interface MediaGalleryProps {
   columns?: 1 | 2 | 3 | 4;
 }
 
+const extensionOf = (src: string) => /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(src)?.[1].toLowerCase() ?? 'png';
+
 const MediaGallery: React.FC<MediaGalleryProps> = ({
   items,
   allowDownload = true,
   className
 }) => {
-  const [, setSelectedItem] = useState<MediaItem | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // the index of the picture the window was opened at; null = closed
+  const [openAt, setOpenAt] = useState<number | null>(null);
   const [imageLoadErrors, setImageLoadErrors] = useState<Set<string>>(new Set());
+  // each picture's own size, learned as it loads on the page: the window gives a
+  // picture its room before it is drawn, so the one pressed stays where it opened
+  const sizes = useRef(new Map<string, { width: number; height: number }>());
+  const scroller = useRef<HTMLDivElement>(null);
+  const closeModal = () => setOpenAt(null);
+  const box = useModalWindow<HTMLDivElement>(openAt !== null, closeModal);
 
-  // Debug logging for development
-  if (process.env.NODE_ENV !== 'production') {
-    console.log('🎨 MediaGallery received items:', items.map(item => ({
-      id: item.id,
-      src: item.src,
-      title: item.title,
-      type: item.type
-    })));
-  }
-
-  // Keyboard support for modal
   useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (!isModalOpen) return;
+    if (openAt === null) return;
+    const at = scroller.current?.querySelector<HTMLElement>(`[data-picture="${openAt}"]`);
+    if (at && scroller.current) scroller.current.scrollTop = openAt === 0 ? 0 : at.offsetTop - 16;
+  }, [openAt]);
 
-      if (e.key === 'Escape') {
-        closeModal();
-      }
-    };
-
-    if (isModalOpen) {
-      document.addEventListener('keydown', handleKeyPress);
-      return () => {
-        document.removeEventListener('keydown', handleKeyPress);
-      };
-    }
-  }, [isModalOpen]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, []);
-
-  const openModal = (item: MediaItem) => {
-    setSelectedItem(item);
-    setIsModalOpen(true);
-    // Prevent body scroll when modal is open
-    document.body.style.overflow = 'hidden';
-  };
-
-  const closeModal = () => {
-    setSelectedItem(null);
-    setIsModalOpen(false);
-    // Restore body scroll when modal is closed
-    document.body.style.overflow = 'unset';
-  };
-
-  const handleImageError = (itemId: string, src: string) => {
-    console.error('❌ MediaGallery image failed to load:', { itemId, src });
-    setImageLoadErrors(prev => new Set(prev).add(itemId));
-  };
-
-  const handleImageLoad = (src: string) => {
-    if (process.env.NODE_ENV !== 'production') {
-      console.log('✅ MediaGallery image loaded successfully:', src);
-    }
+  const handleImageError = (item: MediaItem) => {
+    console.error('MediaGallery: a picture did not load:', item.src);
+    setImageLoadErrors(prev => new Set(prev).add(item.id));
   };
 
   const downloadImage = async (src: string, title: string) => {
     try {
       const response = await fetch(src);
+      if (!response.ok) throw new Error(`${response.status}`);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.png`;
+      link.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${extensionOf(src)}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     } catch (error) {
       console.error('Failed to download image:', error);
     }
@@ -123,189 +85,152 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
 
   return (
     <div className={cn("w-full", className)}>
-      {/* Gallery Grid - Optimized for full-width screenshots */}
-      <div className={cn(
-        "grid gap-4",
-        // Single column layout for full-width screenshots
-        "grid-cols-1"
-      )}>
-        {items.map((item) => {
+      <div className="grid gap-4 grid-cols-1">
+        {items.map((item, index) => {
           const hasError = imageLoadErrors.has(item.id);
 
           return (
             <div
               key={item.id}
-              className="relative group cursor-pointer overflow-hidden rounded-lg border border-border hover:border-border transition-all duration-200 bg-secondary/40 hover:bg-card/60"
-              onClick={() => openModal(item)}
+              className="relative group overflow-hidden rounded-lg border border-border transition-all duration-200 bg-secondary/40 hover:bg-card/60"
             >
-              {!hasError ? (
-                <img
-                  src={item.src}
-                  alt={item.title}
-                  className="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-                  onError={() => handleImageError(item.id, item.src)}
-                  onLoad={() => handleImageLoad(item.src)}
-                  style={{
-                    maxHeight: 'none', // Allow full height for long screenshots
-                    minHeight: '200px' // Minimum height for loading
-                  }}
-                />
-              ) : (
-                <div className="flex items-center justify-center h-48 text-muted-foreground/80">
-                  <div className="text-center">
-                    <div className="text-sm">Image unavailable</div>
-                    <div className="text-xs">{item.title}</div>
-                    <div className="text-xs text-muted-foreground/70 mt-1">{item.src}</div>
-                  </div>
-                </div>
-              )}
-
-              {/* Overlay with controls */}
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-card/80 transition-colors duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                <div className="flex items-center space-x-3">
-                  <div className="bg-card rounded-full p-3">
-                    <Maximize2 className="w-8 h-8 text-foreground" />
-                  </div>
-                  {allowDownload && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="bg-card text-foreground hover:bg-card"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        downloadImage(item.src, item.title);
-                      }}
-                    >
-                      <Download className="w-4 h-4" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              {/* Caption overlay */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                <p className="text-foreground text-base font-medium">{item.title}</p>
-                {item.description && (
-                  <p className="text-muted-foreground text-sm mt-1">{item.description}</p>
+              <button
+                type="button"
+                className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                onClick={() => setOpenAt(index)}
+                aria-label={`Open the picture: ${item.title}`}
+              >
+                {!hasError ? (
+                  <img
+                    src={item.src}
+                    alt={item.title}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+                    onError={() => handleImageError(item)}
+                    onLoad={(e) => sizes.current.set(item.id, { width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
+                    style={{ minHeight: '200px' }}
+                  />
+                ) : (
+                  <span className="flex items-center justify-center h-48 text-muted-foreground/80 text-center">
+                    <span>
+                      <span className="block text-sm">Image unavailable</span>
+                      <span className="block text-xs">{item.title}</span>
+                      <span className="block text-xs text-muted-foreground/70 mt-1">{item.src}</span>
+                    </span>
+                  </span>
                 )}
-              </div>
+
+                {/* shown on hover and on keyboard focus */}
+                <span className="absolute inset-0 bg-black/0 group-hover:bg-card/80 group-focus-within:bg-card/80 transition-colors duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden="true">
+                  <span className="bg-card rounded-full p-3">
+                    <Maximize2 className="w-8 h-8 text-foreground" />
+                  </span>
+                </span>
+                <span className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 pr-16 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200" aria-hidden="true">
+                  <span className="block text-white text-base font-medium">{item.title}</span>
+                  {item.description && (
+                    <span className="block text-white/80 text-sm mt-1">{item.description}</span>
+                  )}
+                </span>
+              </button>
+
+              {allowDownload && !hasError && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="absolute top-3 right-3 bg-card text-foreground hover:bg-card opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
+                  onClick={() => downloadImage(item.src, item.title)}
+                  aria-label={`Download ${item.title}`}
+                  title="Download"
+                >
+                  <Download className="w-4 h-4" />
+                </Button>
+              )}
             </div>
           );
         })}
       </div>
 
-      {/* Stats */}
       <div className="mt-6 text-center text-sm text-muted-foreground/80">
         Showing {items.length} {items.length === 1 ? 'item' : 'items'}
       </div>
 
-      {/* Full-Screen Scrollable Gallery Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/95">
-          {/* Header */}
-          <div className="absolute top-0 left-0 right-0 z-10 bg-card border-b border-border p-4">
+      {openAt !== null && (
+        <div ref={box} role="dialog" aria-modal="true" aria-label="Pictures of this section" className="fixed inset-0 z-50 bg-black/95 flex flex-col">
+          <div className="shrink-0 bg-card border-b border-border p-4">
             <div className="flex items-center justify-between max-w-7xl mx-auto">
               <div className="flex-1 min-w-0">
                 <h3 className="text-foreground font-medium text-lg">Documentation Gallery</h3>
                 <p className="text-muted-foreground text-sm mt-1">
-                  {items.length} {items.length === 1 ? 'image' : 'images'} - Scroll to view all
+                  {items.length} {items.length === 1 ? 'image' : 'images, one under the other'}
                 </p>
               </div>
-
-              <div className="flex items-center space-x-2 ml-4">
-                {allowDownload && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      // Download the first image as a sample
-                      if (items.length > 0) {
-                        downloadImage(items[0].src, `${items[0].title}_gallery`);
-                      }
-                    }}
-                    className="text-foreground hover:bg-secondary/60"
-                    title="Download first image"
-                  >
-                    <Download className="w-4 h-4" />
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={closeModal}
-                  className="text-foreground hover:bg-secondary/60"
-                  title="Close gallery"
-                >
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={closeModal}
+                data-window-close
+                className="text-foreground hover:bg-secondary/60 ml-4"
+                aria-label="Close the pictures"
+                title="Close (Esc)"
+              >
+                <X className="w-5 h-5" />
+              </Button>
             </div>
           </div>
 
-          {/* Scrollable content with ALL images */}
-          <div className="pt-20 pb-4 px-4 h-full overflow-auto">
-            <div className="max-w-none mx-auto space-y-8">
-              {items.map((item, index) => {
-                const hasError = imageLoadErrors.has(item.id);
+          <div ref={scroller} tabIndex={0} aria-label="The pictures" className="relative flex-1 min-h-0 overflow-auto overscroll-contain p-4 space-y-8 outline-none">
+            {items.map((item, index) => {
+              const size = sizes.current.get(item.id);
+              return (
+                <figure key={item.id} data-picture={index} className="relative">
+                  <figcaption className="mb-4 px-12 text-center">
+                    <span className="block text-white font-medium text-lg">{item.title}</span>
+                    {item.description && (
+                      <span className="block text-white/75 text-sm mt-1">{item.description}</span>
+                    )}
+                    <span className="block text-white/60 text-xs mt-1">
+                      Image {index + 1} of {items.length}
+                    </span>
+                  </figcaption>
 
-                return (
-                  <div key={item.id} className="relative">
-                    {/* Image title */}
-                    <div className="mb-4 text-center">
-                      <h4 className="text-foreground font-medium text-lg">{item.title}</h4>
-                      {item.description && (
-                        <p className="text-muted-foreground text-sm mt-1">{item.description}</p>
-                      )}
-                      <div className="text-muted-foreground/80 text-xs mt-1">
-                        Image {index + 1} of {items.length}
+                  {!imageLoadErrors.has(item.id) ? (
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      width={size?.width}
+                      height={size?.height}
+                      loading={index === openAt ? 'eager' : 'lazy'}
+                      decoding="async"
+                      className="w-full h-auto object-contain rounded-lg shadow-2xl"
+                      onError={() => handleImageError(item)}
+                      style={size ? undefined : { minHeight: '200px' }}
+                    />
+                  ) : (
+                    <div className="flex items-center justify-center h-64 bg-card/80 rounded-lg border border-border">
+                      <div className="text-center text-muted-foreground/80">
+                        <div className="text-sm">Image unavailable</div>
+                        <div className="text-xs mt-1">{item.src}</div>
                       </div>
                     </div>
+                  )}
 
-                    {/* Full-width image */}
-                    {!hasError ? (
-                      <img
-                        src={item.src}
-                        alt={item.title}
-                        className="w-full h-auto object-contain rounded-lg shadow-2xl"
-                        onError={() => handleImageError(item.id, item.src)}
-                        onLoad={() => handleImageLoad(item.src)}
-                        style={{
-                          maxHeight: 'none', // Allow full natural height
-                          minHeight: '200px' // Minimum height for loading
-                        }}
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center h-64 bg-card/80 rounded-lg border border-border">
-                        <div className="text-center text-muted-foreground/80">
-                          <div className="text-sm">Image unavailable</div>
-                          <div className="text-xs mt-1">{item.src}</div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Individual download button */}
-                    {allowDownload && !hasError && (
-                      <div className="absolute top-2 right-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => downloadImage(item.src, item.title)}
-                          className="bg-card text-foreground hover:bg-card"
-                          title={`Download ${item.title}`}
-                        >
-                          <Download className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Instructions */}
-          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-muted-foreground/80 text-sm bg-card px-3 py-1 rounded-full">
-            Scroll to view all images • Press ESC to close
+                  {allowDownload && !imageLoadErrors.has(item.id) && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => downloadImage(item.src, item.title)}
+                      className="absolute top-0 right-0 bg-card text-foreground hover:bg-card"
+                      aria-label={`Download ${item.title}`}
+                      title="Download"
+                    >
+                      <Download className="w-4 h-4" />
+                    </Button>
+                  )}
+                </figure>
+              );
+            })}
           </div>
         </div>
       )}

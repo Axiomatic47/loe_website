@@ -53,12 +53,25 @@ reviewed work, the same bytes on all three sites; nobody here edits a fact. Abse
 route 404s (noindex) and `generate-sitemap.mjs` omits it; a nav link only when it lands.
 Dry run: `IMMUNITY_TIMELINE_JSON=<draft> npm run build:next` (ignored under CI/NETLIFY).
 
+## The look: Reading Room in saddle leather (the owner's pick, 27 Dec 2026)
+
+It is the site's ONLY look; `DESIGN.md` holds it whole. Colours and type are the tokens in
+`src/index.css` (light and dark); the leather, the leaf strip, the year dial and the home page's
+manuscript scene are `app/look/` (`three` loads on the home page alone, in its own chunk, and
+rests off screen). `timeline-loe.css` repeats a few of the colours as RGB triples: change both.
+Motion is the scene, a once-on-load entrance and hover; no section slides in on scroll and no
+scroll is hijacked (the owner had both removed, 26 and 27 Aug 2026). "Pause motion" sets
+`data-motion="off"` (localStorage `loe-motion`), and reduced motion gives a still picture.
+The other themes and their picker stand on the local branch `themes` (d8a4a576), never pushed.
+
 ## Books from the research library, and REVIEW MODE (owner 2026-09-15)
 
 - **Production is the Next App Router** (`netlify.toml` → `npm run build:next`,
   `@netlify/plugin-nextjs`, since 2026-07-21). The Vite SPA still builds as a
   gate (`npm run build`) but does not deploy; `/books` exists only in `app/`.
   `studio-site.json` launches Next for the Studio's SITES preview.
+  It does so through `scripts/studio-serve.mjs`, which adds the Studio's comment picker to
+  that preview's pages alone; a published page never carries it.
 - A reviewed book (`/books/<slug>`) is the book's PDF beside the pages it cites,
   ported from kirchner.ink: `scripts/import-books.mjs <slug>` (slug REQUIRED)
   reads the research library's **Pinned Citation Extracts** lane by header name

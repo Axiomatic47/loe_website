@@ -329,10 +329,23 @@ export function BookPdfViewer({ src, title, bytes, downloadSrc, downloadName, he
     return () => { root.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
   }, [pages, reportsInView]);
 
-  // scroll the well so the focused point sits a little below the top
+  // the reader's own move (wheel, touch, a key, the scroll bar) ends the hold a focus has on the well
+  const letGoOf = useRef<PdfFocus | null>(null);
   useEffect(() => {
     const root = scrollRef.current;
-    if (!focus || !root || pages.length === 0) return;
+    if (!root || !focus) return;
+    const letGo = () => { letGoOf.current = focus; };
+    const on = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    on.forEach((name) => root.addEventListener(name, letGo, { passive: true }));
+    return () => on.forEach((name) => root.removeEventListener(name, letGo));
+  }, [focus]);
+
+  // scroll the well so the focused point sits a little below the top. `pages` changes each time a drawn
+  // page corrects its assumed size; the focus is placed again for that only while the reader has not moved,
+  // or every new page of an uneven scan would pull them back to the cited one
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!focus || !root || pages.length === 0 || letGoOf.current === focus) return;
     const el = root.querySelector<HTMLElement>(`[data-page="${focus.page}"]`);
     const meta = pages.find((p) => p.num === focus.page);
     if (!el || !meta) return;
@@ -455,8 +468,9 @@ export function BookPdfViewer({ src, title, bytes, downloadSrc, downloadName, he
     if (!el) return;
     const fy = h.boxes.length ? Math.min(...h.boxes.map((b) => b[1])) : 0;
     inViewRef.current = h.page;
+    letGoOf.current = focus; // a search hit is the reader's move too
     root.scrollTo({ top: Math.max(0, el.offsetTop + fy * el.offsetHeight - root.clientHeight * 0.33), behavior: 'smooth' });
-  }, [hits]);
+  }, [hits, focus]);
   const stepHit = (dir: 1 | -1) => {
     if (!hits.length) return;
     const next = (hitIdx + dir + hits.length) % hits.length;

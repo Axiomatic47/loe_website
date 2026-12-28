@@ -8,47 +8,51 @@ html {
 
 @layer base {
   :root {
-    /* Claude-aesthetic preview: deeper warm tones with bolder text contrast */
+    --font-serif: 'Libre Caslon Text', Georgia, serif;
+    --font-sans: 'Cabin', system-ui, sans-serif;
+    --font-display: 'Libre Caslon Text', Georgia, serif;
+    /* Aged paper under tan leather, terracotta for what can be pressed (the owner's pick, 27 Dec 2026). The desk's own
+       colours are in app/look/look.css; the immunity timeline's copies of these, as RGB, in its timeline-loe.css. */
     /* Surfaces */
-    --background: 38 30% 84%;          /* #DDD0B0 — deeper aged-paper */
-    --foreground: 30 16% 9%;           /* #1C1812 — strong warm near-black */
+    --background: 38 34% 87%;
+    --foreground: 30 16% 9%;
 
-    --card: 40 36% 91%;                /* #ECE3CA — slightly aged document */
+    --card: 40 44% 94%;
     --card-foreground: 30 16% 9%;
 
-    --popover: 40 36% 91%;
+    --popover: 40 44% 94%;
     --popover-foreground: 30 16% 9%;
 
     /* Brand: terracotta */
-    --primary: 14 58% 46%;             /* #B85436 — deeper for stronger pop */
-    --primary-foreground: 40 36% 91%;
+    --primary: 14 64% 34%;
+    --primary-foreground: 40 50% 97%;
 
     /* Warm beige for secondary surfaces */
-    --secondary: 38 28% 76%;           /* #CDBE9C */
+    --secondary: 38 30% 79%;
     --secondary-foreground: 30 16% 9%;
 
-    --muted: 38 28% 80%;               /* #D6C7A6 */
-    --muted-foreground: 30 14% 24%;    /* #463E32 — much darker for body legibility */
+    --muted: 38 30% 82%;
+    --muted-foreground: 30 14% 24%;
 
     /* Accent is the subtle hover surface used by shadcn ghost/outline buttons — NOT the brand color. */
-    --accent: 38 28% 80%;              /* #D6C7A6 — same as muted */
-    --accent-foreground: 30 16% 9%;    /* same as foreground */
+    --accent: 38 30% 81%;
+    --accent-foreground: 30 16% 9%;
 
-    --destructive: 0 65% 42%;
-    --destructive-foreground: 40 36% 91%;
+    --destructive: 4 70% 40%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 38 26% 60%;              /* #A09173 — clear warm border */
-    --input: 38 26% 60%;
-    --ring: 14 58% 46%;
+    --border: 38 26% 66%;
+    --input: 36 22% 48%;
+    --ring: 14 64% 34%;
 
     /* Tiered surfaces: cream (bg) → darker beige (sidebar) → leather (header/footer) */
-    --surface-sidebar: 38 30% 72%;     /* #C3B388 — deeper warm beige */
-    --surface-sidebar-border: 36 28% 52%;  /* #957F5A — clear separator */
-    --surface-leather: 28 30% 54%;     /* #A28664 — light leather, still readable with dark text */
-    --surface-leather-border: 26 30% 38%;  /* #7A5A3E — leather edge */
-    --surface-leather-foreground: 30 30% 8%;  /* #1C1610 — strong dark on leather */
+    --surface-sidebar: 38 32% 78%;
+    --surface-sidebar-border: 36 28% 60%;
+    --surface-leather: 28 34% 60%;
+    --surface-leather-border: 26 30% 42%;
+    --surface-leather-foreground: 30 30% 8%;
 
-    --radius: 0.45rem; /* sharper corners site-wide */
+    --radius: .625rem;
 
     --sidebar-background: 40 28% 88%;     /* slightly darker than main bg for separation */
     --sidebar-foreground: 30 10% 14%;
@@ -64,42 +68,42 @@ html {
     /* Warm-ink dark mode: near-black with a whisper of warmth (desaturated —
        the earlier walnut/brown tiers read muddy). Terracotta stays the accent. */
     /* Surfaces */
-    --background: 24 10% 8%;           /* #171310 — warm ink */
-    --foreground: 40 30% 92%;          /* #F0EADC — soft cream text */
+    --background: 24 12% 8%;
+    --foreground: 40 30% 92%;
 
-    --card: 24 10% 12%;                /* #231E1A — ink document */
+    --card: 24 11% 12%;
     --card-foreground: 40 30% 92%;
 
-    --popover: 24 10% 12%;
+    --popover: 24 11% 13%;
     --popover-foreground: 40 30% 92%;
 
     /* Brand: terracotta — lifted for dark bg legibility */
-    --primary: 16 66% 62%;             /* #DE7E5B — bright terracotta */
-    --primary-foreground: 24 12% 8%;
+    --primary: 16 74% 67%;
+    --primary-foreground: 20 50% 8%;
 
     /* Warm ink tiers */
-    --secondary: 24 9% 17%;            /* #2F2A26 */
+    --secondary: 24 10% 18%;
     --secondary-foreground: 40 30% 92%;
 
-    --muted: 24 9% 21%;                /* #3A342F */
-    --muted-foreground: 36 14% 74%;    /* #C6BDAF — warm light gray */
+    --muted: 24 10% 18%;
+    --muted-foreground: 36 14% 74%;
 
     /* Accent is the subtle hover surface used by shadcn ghost/outline buttons — NOT the brand color. */
-    --accent: 24 9% 21%;               /* same as muted */
-    --accent-foreground: 40 30% 92%;   /* same as foreground */
+    --accent: 24 10% 20%;
+    --accent-foreground: 40 30% 92%;
 
-    --destructive: 0 55% 55%;
-    --destructive-foreground: 40 30% 92%;
+    --destructive: 6 80% 70%;
+    --destructive-foreground: 20 50% 8%;
 
-    --border: 26 10% 26%;              /* #49423B — visible neutral-warm border */
-    --input: 26 10% 26%;
-    --ring: 16 66% 62%;
+    --border: 26 11% 27%;
+    --input: 26 10% 43%;
+    --ring: 16 74% 67%;
 
     /* Tiered surfaces: ink (bg) → raised ink (sidebar) → panel ink (header/footer) */
-    --surface-sidebar: 24 9% 14%;      /* #282320 */
-    --surface-sidebar-border: 24 9% 24%;
-    --surface-leather: 24 10% 15%;     /* #2B2521 — quiet panel, no more walnut */
-    --surface-leather-border: 24 10% 24%;
+    --surface-sidebar: 24 11% 10%;
+    --surface-sidebar-border: 24 11% 23%;
+    --surface-leather: 24 12% 10%;
+    --surface-leather-border: 24 12% 23%;
     --surface-leather-foreground: 40 30% 92%;
 
     --sidebar-background: 24 9% 14%;
@@ -126,7 +130,7 @@ html {
 }
 
 @layer components {
-  /* Display typography — calm Source Serif headings */
+  /* Display typography — calm Caslon headings */
   .site-title {
     @apply font-serif tracking-tight leading-tight text-foreground;
     letter-spacing: -0.022em;
@@ -180,10 +184,10 @@ html {
     text-shadow: none;
   }
 
-  /* Reading prose — Source Serif body, generous leading, slightly bolder for legal copy */
+  /* Reading prose — Caslon body, generous leading, slightly bolder for legal copy */
   .prose {
     @apply max-w-none text-foreground;
-    font-family: "Source Serif 4", "Noto Serif", Georgia, serif;
+    font-family: var(--font-serif);
     font-size: 1.0625rem;
     line-height: 1.72;
     font-weight: 430;
@@ -197,6 +201,11 @@ html {
     @apply font-serif text-foreground mb-4 mt-8;
     letter-spacing: -0.018em;
     text-shadow: none;
+  }
+
+  /* a heading reached from a contents list stops below the fixed header */
+  .prose :is(h1, h2, h3, h4)[id] {
+    scroll-margin-top: 5.5rem;
   }
 
   .prose h1 {
@@ -279,6 +288,11 @@ html {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
     font-size: 0.9em;
     line-height: 1.55;
+  }
+
+  .prose mjx-container[display='true'] {
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .prose pre code {

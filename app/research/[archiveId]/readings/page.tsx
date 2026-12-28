@@ -32,7 +32,7 @@ export default async function ReadingsCollectionPage({ params }: Params) {
   if (!c) notFound();
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <Link href="/research/open-readings" className="text-sm font-sans text-muted-foreground hover:text-foreground underline underline-offset-4">
@@ -60,7 +60,7 @@ export default async function ReadingsCollectionPage({ params }: Params) {
             </div>
           </Reveal>
         </div>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

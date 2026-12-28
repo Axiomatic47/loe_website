@@ -1,20 +1,17 @@
 // src/utils/mathjax.ts — on-demand MathJax loader.
 //
-// MathJax (~1 MB CDN bundle + fonts) used to load globally from index.html on
+// MathJax (~1 MB bundle + fonts) used to load globally from index.html on
 // every page, including court-doc PDF pages with zero TeX. It now loads only
-// when a renderer actually encounters math content (see hasMath / ensureMathJax).
+// when a renderer actually holds a formula (src/utils/markdownExtras.ts finds them), and from this site: the files
+// under public/mathjax/<version> are the mathjax package's own es5 build, unchanged (fonts, extensions, the reader's
+// speech tools), so an article asks no other server for anything. A new release is a new folder and the line below.
 //
 // The config below moved VERBATIM from index.html — the custom macro set is a
 // DESIGN.md §9 contract and must be preserved exactly.
 
-const MATHJAX_SRC = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+const MATHJAX_SRC = '/mathjax/3.2.2/tex-mml-chtml.js';
 
 let mathJaxPromise: Promise<void> | null = null;
-
-/** Cheap test: does this markdown/prose contain TeX delimiters? */
-export function hasMath(content: string): boolean {
-  return /\$|\\\(|\\\[/.test(content);
-}
 
 /** Idempotently configure + inject MathJax; resolves when the script loads. */
 export function ensureMathJax(): Promise<void> {
@@ -90,4 +87,24 @@ export function ensureMathJax(): Promise<void> {
   });
 
   return mathJaxPromise;
+}
+
+// MathJax typesets one thing at a time: each call waits for the one before it.
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Typeset the formulas inside an element; the function returned forgets them again (an article read twice would
+ *  otherwise find its own equation labels already taken). */
+export function typesetMath(element: HTMLElement): () => void {
+  let live = true;
+  queue = queue
+    .then(ensureMathJax)
+    .then(() => (live && element.isConnected ? window.MathJax?.typesetPromise?.([element]) : undefined))
+    .catch((err: unknown) => console.error('MathJax:', err));
+  return () => {
+    live = false;
+    queue = queue.then(() => {
+      window.MathJax?.typesetClear?.([element]);
+      window.MathJax?.texReset?.();
+    });
+  };
 }

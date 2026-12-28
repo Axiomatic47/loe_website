@@ -23,7 +23,7 @@ export default function OpenReadingsIndex() {
 
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <Eyebrow>Primary-source research · readings for review</Eyebrow>
@@ -64,7 +64,7 @@ export default function OpenReadingsIndex() {
             </Reveal>
           ))}
         </div>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

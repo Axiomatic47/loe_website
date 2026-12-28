@@ -20,8 +20,24 @@ function loadRules(file: string): Array<{ source: string; destination: string }>
   }));
 }
 
+// The security headers of every page (the same set netlify.toml gives the static files). `next dev` compiles with eval
+// and reloads over a socket, so a dev page is allowed those two.
+function securityHeaders(): Array<{ key: string; value: string }> {
+  const { headers, csp } = JSON.parse(readFileSync(join(__dirname, 'scripts', 'data', 'security-headers.json'), 'utf8')) as {
+    headers: Record<string, string>;
+    csp: Record<string, string[]>;
+  };
+  const dev: Record<string, string[]> = process.env.NODE_ENV === 'development' ? { 'script-src': ["'unsafe-eval'"], 'connect-src': ['ws:'] } : {};
+  const policy = Object.entries(csp).map(([name, values]) => [name, ...values, ...(dev[name] ?? [])].join(' ')).join('; ');
+  return [...Object.entries(headers).map(([key, value]) => ({ key, value })), { key: 'Content-Security-Policy', value: policy }];
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders() }];
+  },
   // The Studio's SITES preview opens the dev server by address; Next otherwise blocks its own
   // dev resources cross-origin and the PDF viewer never receives its worker (dev only).
   allowedDevOrigins: ['127.0.0.1', 'localhost'],

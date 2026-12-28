@@ -282,7 +282,15 @@ export const PSVEcosystem: React.FC<PSVEcosystemProps> = ({ data }) => {
                     ? 'border-border hover:border-primary/40'
                     : 'border-border hover:border-border'
               )}
+              role="button"
+              tabIndex={0}
+              aria-expanded={selectedPositionId === pos.id}
               onClick={() => setSelectedPositionId(pos.id === selectedPositionId ? '' : pos.id)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault();
+                setSelectedPositionId(pos.id === selectedPositionId ? '' : pos.id);
+              }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

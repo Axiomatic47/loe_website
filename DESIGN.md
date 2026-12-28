@@ -25,28 +25,30 @@ A first-person legal-advocacy publication. The plaintiff Joseph Kirchner self-pu
 
 ## 2. Color palette
 
+**The look since 27 Dec 2026 (the owner's pick): Reading Room, in saddle leather.** The site is papers laid on a leather desk. The home page opens on a 1607 manuscript (HLS MS 149) lying open under a lamp; long documents on the home page sit on bands of the same dark leather; inner pages carry a low strip of its leaves under the header; a silk marker hangs from the header and lengthens as the page is read. Everything the look adds lives in `app/look/`. The desk's own colours (`--desk*`, `--lamp*`, `--silk`) are at the head of `app/look/look.css`; every other colour is a token below. The immunity timeline keeps its own copies of seven tokens as RGB in `app/research/immunity-timeline/timeline-loe.css`: change a token and change its copy.
+
 The palette is a **warm tonal staircase** — cream paper at the page level, soft white documents on top, beige sidebars between, leather brown chrome at top and bottom. Both light and dark modes are user-selectable via a header toggle (defaults to light, persisted in `localStorage`, applied pre-paint to prevent FOUC). The dark mode mirrors the same staircase in walnut tones.
 
 ### Light mode tokens
 
 | Token | HSL | Hex | Role |
 |---|---|---|---|
-| `--background` | `38 30% 84%` | `#DDD0B0` | Page surface (warm aged paper) |
-| `--foreground` | `30 16% 9%` | `#1C1812` | Body text (warm near-black) |
-| `--card` | `40 36% 91%` | `#ECE3CA` | Document card (soft warm white) |
-| `--card-foreground` | `30 16% 9%` | `#1C1812` | Text on cards |
-| `--secondary` | `38 28% 76%` | `#CDBE9C` | Secondary surfaces (callout panels, badges) |
-| `--muted` | `38 28% 80%` | `#D6C7A6` | Muted surfaces (code blocks, search bars) |
-| `--muted-foreground` | `30 14% 24%` | `#463E32` | Secondary text (warm gray) |
-| `--primary` | `14 58% 46%` | `#B85436` | Terracotta — CTAs, active state, accents |
-| `--primary-foreground` | `40 36% 91%` | `#ECE3CA` | Text on terracotta |
-| `--border` | `38 26% 60%` | `#A09173` | Standard border (warm tan) |
-| `--destructive` | `0 65% 42%` | — | Errors |
-| `--surface-sidebar` | `38 30% 72%` | `#C3B388` | Sidebar — darker beige between bg and leather |
-| `--surface-sidebar-border` | `36 28% 52%` | `#957F5A` | Sidebar separators |
-| `--surface-leather` | `28 30% 54%` | `#A28664` | Header / Footer — light leather brown |
-| `--surface-leather-border` | `26 30% 38%` | `#7A5A3E` | Leather separators |
-| `--surface-leather-foreground` | `30 30% 8%` | `#1C1610` | Strong dark text on leather |
+| `--background` | `38 34% 87%` | `#E9E1D3` | Page surface (warm aged paper) |
+| `--foreground` | `30 16% 9%` | `#1B1713` | Body text (warm near-black) |
+| `--card` | `40 44% 94%` | `#F6F2E9` | Document card (soft warm white) |
+| `--card-foreground` | `30 16% 9%` | `#1B1713` | Text on cards |
+| `--secondary` | `38 30% 79%` | `#DACEB9` | Secondary surfaces (callout panels, badges) |
+| `--muted` | `38 30% 82%` | `#DFD5C3` | Muted surfaces (code blocks, search bars) |
+| `--muted-foreground` | `30 14% 24%` | `#463D35` | Secondary text (warm gray) |
+| `--primary` | `14 64% 34%` | `#8E391F` | Terracotta — CTAs, active state, accents |
+| `--primary-foreground` | `40 50% 97%` | `#FBF9F4` | Text on terracotta |
+| `--border` | `38 26% 66%` | `#BFAE92` | Standard border (warm tan) |
+| `--destructive` | `4 70% 40%` | `#AD281F` | Errors |
+| `--surface-sidebar` | `38 32% 78%` | `#D9CCB5` | Sidebar — darker beige between bg and leather |
+| `--surface-sidebar-border` | `36 28% 60%` | `#B69F7C` | Sidebar separators |
+| `--surface-leather` | `28 34% 60%` | `#BC9776` | Header / Footer — light leather brown |
+| `--surface-leather-border` | `26 30% 42%` | `#8B674B` | Leather separators |
+| `--surface-leather-foreground` | `30 30% 8%` | `#1B140E` | Strong dark text on leather |
 
 ### Dark mode tokens
 
@@ -56,16 +58,16 @@ retired 2026-07.
 
 | Token | HSL | Hex | Role |
 |---|---|---|---|
-| `--background` | `24 10% 8%` | `#171310` | Page surface (warm ink) |
-| `--foreground` | `40 30% 92%` | `#F0EADC` | Body text (soft cream) |
-| `--card` | `24 10% 12%` | `#231E1A` | Document card (ink) |
-| `--secondary` | `24 9% 17%` | `#2F2A26` | Secondary surfaces |
-| `--muted` | `24 9% 21%` | `#3A342F` | Muted surfaces |
-| `--muted-foreground` | `36 14% 74%` | `#C6BDAF` | Secondary text |
-| `--primary` | `16 66% 62%` | `#DE7E5B` | Terracotta — lifted for dark bg legibility |
-| `--border` | `26 10% 26%` | `#49423B` | Visible neutral-warm border |
-| `--surface-sidebar` | `24 9% 14%` | `#282320` | Raised ink sidebar |
-| `--surface-leather` | `24 10% 15%` | `#2B2521` | Ink panel header / footer |
+| `--background` | `24 12% 8%` | `#171412` | Page surface (warm ink) |
+| `--foreground` | `40 30% 92%` | `#F1EDE4` | Body text (soft cream) |
+| `--card` | `24 11% 12%` | `#221E1B` | Document card (ink) |
+| `--secondary` | `24 10% 18%` | `#322D29` | Secondary surfaces |
+| `--muted` | `24 10% 18%` | `#322D29` | Muted surfaces |
+| `--muted-foreground` | `36 14% 74%` | `#C6BFB3` | Secondary text |
+| `--primary` | `16 74% 67%` | `#E98E6D` | Terracotta — lifted for dark bg legibility |
+| `--border` | `26 11% 27%` | `#4C443D` | Visible neutral-warm border |
+| `--surface-sidebar` | `24 11% 10%` | `#1C1917` | Raised ink sidebar |
+| `--surface-leather` | `24 12% 10%` | `#1D1916` | Ink panel header / footer |
 
 ### Color principles
 - **Warmth is non-negotiable.** Never introduce cold gray or neutral white. All grays in the palette are warm-shifted (hue 26–40, saturation 12–30%).
@@ -78,31 +80,21 @@ retired 2026-07.
 
 ## 3. Typography
 
-### Fonts (loaded via Google Fonts as variable fonts)
-- **Source Serif 4** — display headings + reading prose. Variable weight 300–700, opsz 8–60, both upright and italic.
-- **Inter** — UI labels, navigation, buttons. Variable weight 300–700.
-- **Noto Serif** — fallback for Source Serif 4.
-- **MathJax** — renders all `$inline$` and `$$display$$` math expressions inside prose using a custom macro set (see Section 9).
+### Fonts (loaded via Google Fonts)
+- **Libre Caslon Text** (400, 700, italic): headings and reading prose. `--font-serif`, `--font-display`.
+- **Libre Caslon Display**: the home title and the year dial, where the letters are large.
+- **Cabin** (400 to 700): labels, navigation, buttons. `--font-sans`.
+- **Noto Serif**, **Noto Serif Hebrew**: formal logic and Hebrew readings.
+- **MathJax** renders all `$inline$` and `$$display$$` math inside prose using a custom macro set (see Section 9).
 
-### Display scale
-| Use | Family | Size | Weight | Letter-spacing | Line-height |
-|---|---|---|---|---|---|
-| Site wordmark | Source Serif 4 | 1.25rem | 400 | -0.018em | 1.0 |
-| Hero heading (H1) | Source Serif 4 | clamp(36px, 6vw, 64px) | 580 | -0.022em | 1.05 |
-| Page heading (H2) | Source Serif 4 | 2.25rem | 580 | -0.018em | 1.15 |
-| Section heading (H3) | Source Serif 4 | 1.5rem | 580 | -0.018em | 1.2 |
-| Subsection (H4) | Source Serif 4 | 1.25rem | 620 | normal | 1.3 |
-| Body prose | Source Serif 4 | 1.0625rem | 430 | normal | 1.72 |
-| UI body | Inter | 0.875rem | 430 | normal | 1.5 |
-| UI eyebrow | Inter | 0.75rem | 600 | 0.04em (uppercase) | 1.3 |
+The faces are tokens in `src/index.css`; Tailwind's `font-serif` and `font-sans` read them.
 
 ### Typography principles
-- **Body weight 430 is intentional**, not 400. Source Serif 4 at 430 is slightly more substantive — better for sustained reading of legal copy on a slightly-textured cream background. Don't drop it back to 400.
-- **Headings use weight 580**, not full bold (700). Calmer, more publication-feel.
-- **Strong/`<b>` is weight 640**, slightly stronger than headings to stand out within a paragraph.
-- **Letter-spacing is tightened on display sizes** (-0.018 to -0.022em). Body text uses default tracking.
-- **Italic is rendered from the variable italic axis**, not faux-italic. Source Serif 4 includes an authored italic.
-- **No drop-shadows.** Drop-shadows on type were used in the old dark-glass design; they don't belong on cream surfaces.
+- **Headings are weight 400.** Caslon carries a title by its size and its drawing, not by weight.
+- **Letter-spacing is tightened on headings** (-0.022em). Body text uses default tracking.
+- **Labels are in sentence case**, never capitals with wide spacing.
+- **Prose** is 1.03125rem on 1.78, weight 400, at most 46rem wide.
+- **No drop-shadows on type.**
 
 ---
 
@@ -120,16 +112,16 @@ retired 2026-07.
 | Outline button | `bg-card text-foreground` | `border border-border` | `shadow-sm`, `hover:shadow-md` | `rounded-md` |
 | Active sidebar item | `bg-card/90 text-primary` | `border-l-2 border-primary -ml-[2px]` | `shadow-sm` | `rounded-md` |
 
-### Background texture
-The page background carries a three-layer paper texture (`.bg-texture` in `index.css`, mounted as a fixed layer in `PageLayout`): a soft top glow, a fine dot grid (~26px), and SVG grain — all at whisper opacity. It gives the cream surface tooth without competing with content. Both modes; tuned separately for dark.
+### Background
+Plain paper. The dot grid and grain of the earlier design are off.
 
 ### Corner radius
-`--radius: 0.45rem`. Cards use `rounded-xl` at most (the former `rounded-2xl` read soft/bubbly). Buttons `rounded-md`.
+`--radius: .625rem`; large cards `--radius-xl: .875rem`; the Support button, the home page's buttons and Pause motion are pills.
 
 ### Elevation principles
-- **Shadows are always `shadow-sm` or smaller.** Never `shadow-xl` or `shadow-2xl`. The warm tonal staircase carries the depth — shadows are a subtle reinforcement.
+- **A shadow means paper on the desk.** Documents on the leather, cards under the pointer and the long featured sheet cast one; nothing else goes past `shadow-sm`.
 - **No glassmorphism.** No `backdrop-blur` on opaque surfaces. (The previous design relied on it; it conflicts with the warm-paper aesthetic.)
-- **No gradients on surfaces.** Solid color only.
+- **No gradients on surfaces**, but for the fall of the lamp over the leather.
 - **Borders are visible but not loud.** `border-border` is a warm tan that reads softly on cream.
 
 ---
@@ -192,8 +184,8 @@ The page background carries a three-layer paper texture (`.bg-texture` in `index
 ### Page shell
 1. Fixed cream `bg-background` div as the lowest layer.
 2. Fixed top header (4rem tall).
-3. Main content area starts below header (`pt-16`), with elastic scroll behavior on the outer document — pulling beyond top/bottom translates the content with rubber-band easing. (See `src/components/PageLayout.tsx`.)
-4. Fixed footer at bottom.
+3. Main content area starts below header (`pt-16`), with the browser's own scrolling (the elastic scroll was removed on the owner's word, 27 Aug 2026).
+4. The footer closes the page; it does not cover it.
 5. On case-document pages, a fixed left sidebar (16rem) lives between header and footer; main content gets `ml-64`.
 
 ### Container widths
@@ -285,11 +277,13 @@ These macros live in the on-demand MathJax loader (`src/utils/mathjax.ts` — co
 ## 10. Animations and motion
 
 - **Theme toggle**: instant. No transition between light and dark.
-- **Reveal-on-enter**: content sections fade up 12px over 550ms (`cubic-bezier(0.16,1,0.3,1)`) via the `<Reveal>` component, staggered ≤80ms between siblings. One-shot, IntersectionObserver-driven, disabled under `prefers-reduced-motion`. This is the only scroll-linked motion — no parallax.
+- **Nothing slides in on scroll** and no scroll is taken over (the owner's word, 26 and 27 Aug 2026). What moves is a scene, a once-on-load arrival, or an answer to the pointer.
+- **The scene** (`app/look/HeroScene.tsx`, three.js, a chunk of its own on the home page alone): the lamp follows the pointer, the leaves turn by themselves, by the buttons or by a press. It rests when off screen.
+- **The year dial** (`app/look/YearDial.tsx`): the immunity timeline on the home page, entry by entry; it walks by itself until the pointer, a finger or the arrow keys take it over.
+- **Pause motion** stops all of it and is remembered (`localStorage loe-motion`); under `prefers-reduced-motion` everything is a still picture.
 - **Hover transitions**: 200ms ease for color and background. Avoid scale-on-hover for primary CTAs (feels marketing).
-- **Card hover** on home hero buttons: `shadow-sm → shadow-md`, no movement.
+- **Card hover**: the sheet lifts and its corner turns up.
 - **Page transitions**: not yet implemented. When added, prefer view transitions or a 200ms fade — avoid translate/slide except on the case-doc sidebar drawer (mobile).
-- **Elastic scroll**: pulling past the top or bottom of the page rubber-bands the content with a `translateY` and 800ms cubic-bezier release. This is signature behavior; preserve it.
 - **No autoplay video, no parallax on the bg, no scroll-jacking.**
 
 ---
@@ -308,15 +302,15 @@ These macros live in the on-demand MathJax loader (`src/utils/mathjax.ts` — co
 ## 12. Things NOT to introduce
 
 - ❌ Cold neutral grays (`#888`, `#ccc`, `slate`, `zinc`, `neutral` Tailwind palettes). Always warm.
-- ❌ Pure white (`#FFFFFF`). Use `--card` (`#ECE3CA`).
+- ❌ Pure white (`#FFFFFF`). Use `--card` (`#F6F2E9`).
 - ❌ Pure black (`#000000`). Use `--foreground` (`#1C1812`).
 - ❌ A second brand color. Terracotta is the only accent.
 - ❌ Glass / blur / frosted surfaces.
 - ❌ Drop-shadows on text.
-- ❌ Multiple elevation tiers via shadow. Use the warm staircase.
+- ❌ Shadows on anything that is not paper on the desk.
 - ❌ Icon-only navigation (icons should always be paired with labels except for known affordances like the theme toggle and PDF zoom controls).
 - ❌ Marketing copywriting tropes ("Discover…", "Game-changing…", emoji in body copy).
-- ❌ Sans-serif body text. Reading copy is always Source Serif 4.
+- ❌ Sans-serif body text. Reading copy is always Caslon.
 - ❌ Animated GIFs or auto-playing video on content pages.
 
 ---
@@ -325,13 +319,12 @@ These macros live in the on-demand MathJax loader (`src/utils/mathjax.ts` — co
 
 - ✅ The four-tier warm staircase (cream → card → beige → leather).
 - ✅ Terracotta as the only accent.
-- ✅ Source Serif 4 + Inter, both as variable fonts.
+- ✅ Libre Caslon + Cabin.
 - ✅ The case-document sidebar pattern with eyebrow + title + active terracotta border.
 - ✅ The content-depth slider (1/3/5) on multi-level prose pages.
 - ✅ The PDF viewer with iframe + chrome strip + downloadable bundle.
 - ✅ "Patent Pending" footer badge in terracotta.
 - ✅ The MathJax macro set.
-- ✅ The elastic-scroll PageLayout behavior.
 - ✅ JSON content collections under `content/` as the single source of truth, edited in-repo (the CMS stratum is retired — don't reintroduce one).
 - ✅ All current URL patterns (legal documents are linked from filed pleadings).
 
@@ -342,7 +335,7 @@ These macros live in the on-demand MathJax loader (`src/utils/mathjax.ts` — co
 When generating a new page or component:
 1. Use existing tokens (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, etc.). Never hardcode hex values.
 2. Pick the right surface tier: page bg, card, soft panel, sidebar, or leather chrome.
-3. Body copy in Source Serif 4 at weight 430. UI labels in Inter at 430.
+3. Body copy in Caslon (`font-serif`), labels in Cabin (`font-sans`), both at weight 400.
 4. If it's a long-form reading surface, use the `.prose` class.
 5. If it includes math, route the markdown through `ImageEnhancedMarkdownRenderer` — MathJax and the macro set load on demand via `src/utils/mathjax.ts`.
 6. Test in both light and dark modes before shipping. The dark mode should feel like the same site, not a different one.
@@ -355,7 +348,8 @@ When generating a new page or component:
 
 | Concern | Lives at |
 |---|---|
-| Theme tokens (CSS variables) | `src/index.css` (lines 8–110) |
+| Theme tokens (CSS variables) | `src/index.css` (`:root`, `.dark`) |
+| The look: desk, scene, strip, marker, dial | `app/look/` |
 | Tailwind theme | `tailwind.config.ts` |
 | FOUC-prevention script | `index.html` `<head>` |
 | ThemeProvider | `src/App.tsx` (wraps everything) |

@@ -19,7 +19,7 @@ const { default: admin } = await import('../netlify/functions/admin.mjs');
 const { openStore } = await import('../netlify/lib/readings-store.mjs');
 const { handleReadings } = await import('../netlify/lib/readings-moderation.mjs');
 const { page } = await import('../netlify/lib/admin-ui.mjs');
-const { authConfig, beginLogin, sessionCookie, csrfToken } = await import('../netlify/lib/admin-auth.mjs');
+const { authConfig, beginLogin, sessionCookie, csrfToken, readCookie, consoleHost } = await import('../netlify/lib/admin-auth.mjs');
 const { publicAudit, recentAudit } = await import('../netlify/lib/audit.mjs');
 
 let n = 0;
@@ -34,6 +34,12 @@ await check('event: same id again is seen', async () => assert.equal((await onSu
 await check('event: bare {form_name,data} body accepted', async () => assert.equal((await onSubmission({ body: JSON.stringify(payload) })).body, 'seen'));
 await check('event: bad JSON → 400', async () => assert.equal((await onSubmission({ body: 'nope' })).statusCode, 400));
 await check('event: other form ignored', async () => assert.equal((await onSubmission({ body: JSON.stringify({ payload: { ...payload, form_name: 'contact' } }) })).body, 'ignored'));
+// WS-01: an id that is a path is refused before any store is opened, and the store's own wrapper refuses the key
+for (const badId of ['../approved/x', '../../analytics/salt', 'a/b', '.', '', 'x'.repeat(65)]) {
+  const rBad = await onSubmission({ body: JSON.stringify({ payload: { ...payload, id: badId } }) });
+  await check(`event: id ${JSON.stringify(badId).slice(0, 24)} is refused (400), nothing written`, async () => { assert.equal(rBad.statusCode, 400); assert.equal(rBad.body, 'bad id'); assert.equal((await (await openStore()).list('approved/')).length, 0); });
+}
+await check('store: a key with a `..`, `.` or empty segment is refused by the wrapper itself', async () => { for (const k of ['pending/../approved/x', 'pending//x', './x', '']) await assert.rejects(async () => (await openStore()).set(k, {}), /refused key/); });
 process.env.AWS_LAMBDA_FUNCTION_NAME = 'submission-created';
 const r500 = await quiet(() => onSubmission({ body: JSON.stringify({ payload: { ...payload, id: 'sub-2' } }) }));
 await check('event: in a function with no Blobs → 500 naming Blobs, never a local write', () => { assert.equal(r500.statusCode, 500); assert.match(r500.body, /Netlify Blobs/); });
@@ -73,6 +79,20 @@ await check('headers: CSP denies everything but inline style', () => assert.matc
 await check('headers: X-Frame-Options DENY, no-referrer, nosniff, no-store', () => { assert.equal(res.headers.get('x-frame-options'), 'DENY'); assert.equal(res.headers.get('referrer-policy'), 'no-referrer'); assert.equal(res.headers.get('x-content-type-options'), 'nosniff'); assert.equal(res.headers.get('cache-control'), 'no-store'); });
 await check('cookies: session is SameSite=Strict, HttpOnly, Secure', () => assert.match(sessionCookie(cfg, sess), /HttpOnly; Secure; SameSite=Strict/));
 await check('cookies: sign-in flow cookie is SameSite=Lax', () => assert.match(beginLogin({ ...cfg, domain: 'x.auth0.com', clientId: 'c' }, 'https://www.lawsofexistence.com/admin/callback').cookie, /SameSite=Lax/));
+
+await check('cookies: a cookie that does not decode is no session, not a crash', () => assert.equal(readCookie(new Request('https://x.example/admin', { headers: { cookie: 'loe_admin=%zz' } }), 'loe_admin'), null));
+await check('sign-in: the callback host is the site or its deploys, never a stranger’s Host (WS-05)', () => {
+  const env = { URL: 'https://www.lawsofexistence.com', SITE_NAME: 'lawofexistence' };
+  assert.equal(consoleHost('www.lawsofexistence.com', env), 'www.lawsofexistence.com');
+  assert.equal(consoleHost('deploy-preview-3--lawofexistence.netlify.app', env), 'deploy-preview-3--lawofexistence.netlify.app');
+  assert.equal(consoleHost('evil.example', env), 'www.lawsofexistence.com');
+  assert.equal(consoleHost('evil--lawofexistence.netlify.app.example', env), 'www.lawsofexistence.com');
+  assert.equal(consoleHost('evil.example', { ...env, ADMIN_HOST: 'a.example' }), 'a.example');
+});
+await check('sign-in: the page repeats the console’s own words, not a link’s', async () => {
+  assert.match(await (await admin(new Request('https://www.lawsofexistence.com/admin?e=Please%20sign%20in.'))).text(), /Please sign in\./);
+  assert.doesNotMatch(await (await admin(new Request('https://www.lawsofexistence.com/admin?m=Call%20555-0100%20to%20sign%20in'))).text(), /555-0100/);
+});
 
 // ---- 5. passphrase gate
 process.env.MODERATION_KEY = 'a-long-emergency-passphrase-0123456789';

@@ -7,7 +7,7 @@
 // Ordering mirrors the store's per-collection order (featured DESC, then
 // title ASC) so menus match the collection grids.
 // Runs inside `npm run build` (after validate-content); committed output.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,6 +47,22 @@ const manifest = Object.fromEntries(
 );
 
 writeFileSync(OUT, JSON.stringify(manifest, null, 2) + '\n');
+
+// src/data/pdfTotals.json — bytes of all the PDFs of a case or an article, for
+// the "Download All PDFs" button to say what it is about to fetch.
+const totals = {};
+for (const collection of ['constitutional', 'copyright', 'manuscript']) {
+  for (const file of readdirSync(join(ROOT, 'content', collection)).filter(f => f.endsWith('.json')).sort()) {
+    const data = JSON.parse(readFileSync(join(ROOT, 'content', collection, file), 'utf8'));
+    let bytes = 0;
+    for (const s of Array.isArray(data.sections) ? data.sections : []) {
+      const p = s.pdf_file && join(ROOT, 'public', s.pdf_file.split('?')[0]);
+      if (p && existsSync(p)) bytes += statSync(p).size;
+    }
+    if (bytes) totals[`${collection}/${data.slug || basename(file, '.json')}`] = bytes;
+  }
+}
+writeFileSync(join(ROOT, 'src', 'data', 'pdfTotals.json'), JSON.stringify(totals, null, 2) + '\n');
 console.log(
   `✓ Wrote src/data/navManifest.json — ${NAV_COLLECTIONS.map(
     c => `${c}: ${manifest[c].length}`,

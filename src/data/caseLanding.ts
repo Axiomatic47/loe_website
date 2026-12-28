@@ -60,9 +60,9 @@ export const CASES: Record<string, CaseConfig> = {
     judge: "Hon. Ana C. Reyes",
     summary:
       "A pro se constitutional action against the Speaker of the House, the President, the Attorney General, the FCC Chairman, the U.S. House of Representatives, Anthropic, OpenAI, Apple, Comcast, and METR — alleging coordinated constitutional violations across government and the AI industry.",
-    status: "Active — motions to dismiss fully opposed; replies due September 18, 2026",
+    status: "Active — motions to dismiss opposed August 28, 2026; surreply filed September 29, 2026",
     deadline:
-      "All defendants moved to dismiss on July 15, 2026 — the federal defendants (Doc. 69) and the corporate defendants jointly (Doc. 70). Plaintiff opposed both on August 28, 2026 (Docs. 73, 74) with a documentary appendix and declarations; replies are due September 18, 2026.",
+      "All defendants moved to dismiss on July 15, 2026 — the federal defendants (Doc. 69) and the corporate defendants jointly (Doc. 70). Plaintiff opposed both on August 28, 2026 (Docs. 73, 74) with a documentary appendix and declarations. The corporate defendants replied on September 18, 2026 (Doc. 75), and Plaintiff’s surreply, filed by leave of court, followed on September 29, 2026 (Doc. 77).",
     operativeHref: "/kirchner-v-johnson/51",
     operativeLabel: "Read the Third Amended Complaint",
     matchTitle: "johnson",
@@ -78,7 +78,7 @@ export const CASES: Record<string, CaseConfig> = {
       "A pro se petition against Minnesota Attorney General Keith Ellison concerning state enforcement obligations under the federal constitutional framework. The matter spans three proceedings: the original action (dismissed), an Eighth Circuit appeal (summarily affirmed), and a refiled action carrying the substantive state-law claims forward in the District of Minnesota.",
     status: "Refiled action No. 0:26-cv-02594 dismissed August 20, 2026; appeal No. 26-1615 summarily affirmed June 25, 2026",
     deadline:
-      "The refiled action was dismissed on August 20, 2026, and judgment entered the same day; the clerk’s notice of appeal time limits accompanies the judgment (Doc. 28-1).",
+      "The refiled action was dismissed on August 20, 2026, and judgment entered the same day. Plaintiff moved to alter or amend the judgment on September 16, 2026 (Doc. 29) and filed a notice of appeal on September 21, 2026 (Doc. 34). Defendant responded to the motion on October 7, 2026 (Doc. 37).",
     operativeHref: "/kirchner-v-ellison/1",
     operativeLabel: "Read the Petition",
     matchTitle: "ellison",
@@ -104,6 +104,9 @@ export const CASES: Record<string, CaseConfig> = {
       { date: "Jul 8, 2026", event: "Opposition to the motion to dismiss filed" },
       { date: "Jul 23–28, 2026", event: "Reply briefing; Plaintiff moves for leave to file a surreply; Defendant opposes" },
       { date: "Aug 20, 2026", event: "Motion to dismiss granted; complaint dismissed; judgment entered" },
+      { date: "Sep 16, 2026", event: "Plaintiff’s motion to alter or amend the judgment" },
+      { date: "Sep 21, 2026", event: "Notice of appeal to the Eighth Circuit" },
+      { date: "Oct 7, 2026", event: "Defendant’s response to the motion to alter or amend the judgment" },
     ],
     keyDocuments: [
       { label: "Petition", doc: "Doc. 1", date: "Jan 27, 2026", href: "/kirchner-v-ellison/1" },
@@ -169,6 +172,9 @@ export const CASES: Record<string, CaseConfig> = {
           { date: "Jul 23–24, 2026", event: "Defendant’s reply memoranda filed" },
           { date: "Jul 24–28, 2026", event: "Plaintiff moves for leave to file a surreply; Defendant opposes" },
           { date: "Aug 20, 2026", event: "Motion to dismiss granted; complaint dismissed; judgment entered" },
+          { date: "Sep 16, 2026", event: "Plaintiff’s motion to alter or amend the judgment" },
+          { date: "Sep 21, 2026", event: "Notice of appeal to the Eighth Circuit" },
+          { date: "Oct 7, 2026", event: "Defendant’s response to the motion to alter or amend the judgment" },
         ],
         keyDocuments: [
           { label: "Refiled Complaint", doc: "Doc. 1", date: "May 12, 2026", href: "/kirchner-v-ellison/2594-1" },
@@ -186,9 +192,9 @@ export const CASES: Record<string, CaseConfig> = {
     judge: "Hon. Donald M. Middlebrooks",
     summary:
       "A pro se action against former U.S. Attorney Alexander Acosta concerning the 2008 Epstein non-prosecution agreement and the limits of prosecutorial authority.",
-    status: "Dismissed without prejudice — motion for extension of time to amend pending",
+    status: "Closed — dismissed without prejudice on June 24, 2026",
     deadline:
-      "Plaintiff has moved for a 90-day extension (through September 16, 2026) to file an amended complaint, or in the alternative for voluntary dismissal without prejudice.",
+      "The complaint was dismissed without prejudice under Rules 8 and 10 on June 8, 2026, with leave to amend. No amended complaint was filed.",
     operativeHref: "/kirchner-v-acosta/1",
     operativeLabel: "Read the Petition",
     matchTitle: "acosta",
@@ -197,7 +203,7 @@ export const CASES: Record<string, CaseConfig> = {
       { date: "Mar 18, 2026", event: "Complaint filed" },
       { date: "Jun 8, 2026", event: "Complaint dismissed without prejudice (Rules 8 and 10); leave to amend" },
       { date: "Jun 24, 2026", event: "Case dismissed without prejudice; case closed" },
-      { date: "Jun 30, 2026", event: "Motion for extension of time to file amended complaint (pending)" },
+      { date: "Jun 30, 2026", event: "Motion for extension of time to file amended complaint" },
     ],
     keyDocuments: [
       { label: "Petition", doc: "Doc. 1", date: "Mar 18, 2026", href: "/kirchner-v-acosta/1" },

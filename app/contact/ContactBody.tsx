@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { MailIcon, Send, Users, BookOpen, Newspaper, MessageCircle, ArrowLeft, CheckCircle } from "lucide-react";
 import { SitePageLayout } from "../_components/SitePageLayout";
+import { absoluteUrl } from "@/utils/urls";
 
 const BlurPanel = ({
   children,
@@ -67,9 +68,11 @@ const InquiryTypeCard = ({
   selected: boolean;
   onSelect: (value: string) => void;
 }) => (
-  <div
+  <button
+    type="button"
+    aria-pressed={selected}
     className={cn(
-      "relative p-4 rounded-lg border-2 cursor-pointer transition-all duration-300",
+      "relative w-full text-left p-4 rounded-lg border-2 cursor-pointer transition-all duration-300",
       "hover:shadow-md",
       selected
         ? "border-primary bg-primary/10 shadow-md"
@@ -77,27 +80,27 @@ const InquiryTypeCard = ({
     )}
     onClick={() => onSelect(value)}
   >
-    <div className="flex items-center space-x-3">
-      <div className={cn(
+    <span className="flex items-center space-x-3">
+      <span className={cn(
         "p-2 rounded-full transition-colors",
         selected ? "bg-primary/15 text-primary" : "bg-secondary/60 text-muted-foreground"
       )}>
         {icon}
-      </div>
-      <div className="flex-1">
-        <h4 className={cn(
-          "font-medium transition-colors",
+      </span>
+      <span className="flex-1">
+        <span className={cn(
+          "block font-medium transition-colors",
           selected ? "text-primary" : "text-foreground"
         )}>
           {title}
-        </h4>
-        <p className="text-sm text-muted-foreground/80 mt-1">{description}</p>
-      </div>
+        </span>
+        <span className="block text-sm text-muted-foreground/80 mt-1">{description}</span>
+      </span>
       {selected && (
         <CheckCircle className="w-5 h-5 text-primary" />
       )}
-    </div>
-  </div>
+    </span>
+  </button>
 );
 
 export const ContactBody = () => {
@@ -141,10 +144,16 @@ export const ContactBody = () => {
     setFormData(prev => ({ ...prev, [name]: checked }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // A visitor who comes back from the relay's page finds the form as it was: ready, not still sending.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setIsSubmitting(false); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
+  const handleSubmit = (e: React.FormEvent) => {
     if (!formData.consent) {
+      e.preventDefault();
       toast({
         title: "Consent Required",
         description: "Please agree to our privacy policy to submit the form.",
@@ -153,15 +162,9 @@ export const ContactBody = () => {
       return;
     }
 
+    // the browser posts the form itself (its action and method stand on the element); the relay then returns the visitor
+    // to the address in the hidden _next field
     setIsSubmitting(true);
-
-    // Using FormSubmit.co service with updated email
-    const form = e.target as HTMLFormElement;
-    form.action = "https://formsubmit.co/contact@lawsofexistence.com";
-    form.method = "POST";
-    form.submit();
-
-    // Form will redirect to the URL specified in _next hidden field
   };
 
   const inquiryTypes = [
@@ -217,13 +220,13 @@ export const ContactBody = () => {
           {/* Quick Contact Info */}
           <div className="mb-12">
             <div className="flex justify-center">
-              <div className="flex items-center p-6 bg-card/80 rounded-lg border border-border hover:bg-card transition-all duration-300">
-                <div className="p-3 bg-primary/15 rounded-full mr-4">
+              <div className="flex min-w-0 max-w-full items-center p-4 sm:p-6 bg-card/80 rounded-lg border border-border hover:bg-card transition-all duration-300">
+                <div className="shrink-0 p-3 bg-primary/15 rounded-full mr-3 sm:mr-4">
                   <MailIcon className="w-6 h-6 text-primary" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-lg font-medium text-foreground mb-1">Email</h3>
-                  <p className="text-primary">contact@lawsofexistence.com</p>
+                  <a href="mailto:contact@lawsofexistence.com" className="text-sm sm:text-base text-primary hover:underline">contact@<wbr />lawsofexistence.com</a>
                 </div>
               </div>
             </div>
@@ -259,17 +262,24 @@ export const ContactBody = () => {
 
             {/* Contact Form */}
             <div className="lg:col-span-2">
-              <form onSubmit={handleSubmit} className="space-y-6">
+              {/* action and method stand here, not in the script: a message sent before the page has finished loading would
+                  otherwise travel in the page's own address */}
+              <form
+                action="https://formsubmit.co/contact@lawsofexistence.com"
+                method="POST"
+                onSubmit={handleSubmit}
+                className="space-y-6"
+              >
                 <h2 className="text-2xl font-serif mb-6 text-foreground">Contact Form</h2>
 
                 {/* FormSubmit.co Configuration - Hidden Fields */}
                 <input type="hidden" name="_subject" value="New contact form submission from The Laws of Existence" />
                 <input type="hidden" name="_template" value="table" />
                 <input type="hidden" name="_captcha" value="false" />
-                <input type="hidden" name="_next" value="https://lawsofexistence.com/contact?success=true" />
+                <input type="hidden" name="_next" value={absoluteUrl('/contact?success=true')} />
 
                 {/* Honeypot field to prevent spam */}
-                <input type="text" name="_honey" style={{ display: 'none' }} />
+                <input type="text" name="_honey" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
                 {/* Auto-response */}
                 <input type="hidden" name="_autoresponse" value="Thank you for contacting The Laws of Existence project. We've received your message and will respond soon." />
@@ -304,8 +314,8 @@ export const ContactBody = () => {
                 </div>
 
                 <div>
-                  <Label className="text-foreground mb-4 block font-medium">Inquiry Type</Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div id="inquiry-type" className="text-sm leading-none text-foreground mb-4 block font-medium">Inquiry Type</div>
+                  <div role="group" aria-labelledby="inquiry-type" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {inquiryTypes.map((type) => (
                       <InquiryTypeCard
                         key={type.value}

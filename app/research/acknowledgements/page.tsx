@@ -17,7 +17,7 @@ export default function AcknowledgementsPage() {
   const readers = loadAcknowledgements();
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <div className="max-w-3xl mx-auto">
           <Reveal>
             <Link href="/research/open-readings" className="text-sm font-sans text-muted-foreground hover:text-foreground underline underline-offset-4">← Open readings</Link>
@@ -53,7 +53,7 @@ export default function AcknowledgementsPage() {
             )}
           </Reveal>
         </div>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

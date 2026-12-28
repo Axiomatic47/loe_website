@@ -57,6 +57,8 @@ export function SectionContent({ levels }: { levels: ContentLevel[] }) {
             step={2}
             onValueChange={handleLiteracyChange}
             className="w-32"
+            aria-label="Which part of this item to read"
+            aria-valuetext={current?.label || 'Content'}
           />
           <span className="text-sm font-medium text-foreground min-w-fit">
             {current?.label || 'Content'}

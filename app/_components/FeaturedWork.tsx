@@ -64,9 +64,9 @@ export function FeaturedWork() {
       {entries.map(({ section, collection, readMoreHref }, index) => (
         <section key={readMoreHref} className="max-w-4xl mx-auto">
           <Reveal>
-            <div className="relative rounded-xl p-8 sm:p-12 bg-card border border-border shadow-sm">
+            <div className="featured-sheet relative rounded-xl p-8 sm:p-12 bg-card border border-border shadow-sm">
               <h2
-                className="text-4xl font-serif mb-8 text-foreground text-center"
+                className="featured-title text-4xl font-serif mb-8 text-foreground text-center"
                 style={{ letterSpacing: '-0.022em', fontWeight: 580 }}
               >
                 {section.title}

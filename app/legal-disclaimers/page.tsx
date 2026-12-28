@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function LegalDisclaimers() {
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <Reveal>
           <LegalNoticesBody
             renderLink={(href, children) =>
@@ -35,7 +35,7 @@ export default function LegalDisclaimers() {
             }
           />
         </Reveal>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

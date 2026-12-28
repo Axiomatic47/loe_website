@@ -188,7 +188,7 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
     if (!el) return;
     // constants only (BELOW_PX, never belowRef's live height): a picked citation must not move the panes' edges
     setFillHeight(Math.max(480, window.innerHeight - el.getBoundingClientRect().top - BELOW_PX - (related ? AFTER_PX : 0) - FIXED_FOOTER_PX - BOTTOM_PAD_PX));
-  }, []);
+  }, [related]);
   useEffect(() => {
     if (!fills) return;
     const t = setTimeout(measure, 0);
@@ -216,6 +216,16 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
     setSplit((s) => { try { localStorage.setItem(SPLIT_KEY, String(Math.round(s))); } catch { /* ignore */ } return s; });
   };
   const resetSplit = () => { setSplit(50); try { localStorage.setItem(SPLIT_KEY, '50'); } catch { /* ignore */ } };
+  // the divider by keyboard: the arrows move it, Home recenters
+  const onHandleKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const by = e.key === 'ArrowLeft' ? -2 : e.key === 'ArrowRight' ? 2 : 0;
+    if (e.key === 'Home') { e.preventDefault(); resetSplit(); return; }
+    if (!by) return;
+    e.preventDefault();
+    const next = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, split + by));
+    setSplit(next);
+    try { localStorage.setItem(SPLIT_KEY, String(Math.round(next))); } catch { /* ignore */ }
+  };
 
   /** select a unit and one of its cited pages; `reveal` scrolls its lines into view in the book */
   const select = useCallback((id: string, reveal: boolean, pageIndex = 0) => {
@@ -374,7 +384,7 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
       <span className={eyebrow} style={{ fontWeight: 600 }}>{active.pages.length} pages · {active.pages.some((p) => p.begins) ? 'the whole case' : 'the cited range'}</span>
       <span className="text-xs tabular-nums text-foreground/85">{active.pages[0].label}</span>
       <input type="range" min={0} max={active.pages.length - 1} value={pageIdx} onChange={(e) => goPage(Number(e.target.value))}
-        aria-label="Page within the case" className="flex-1 min-w-[8rem] max-w-[24rem] accent-[hsl(var(--primary))]" />
+        aria-label="Page within the case" aria-valuetext={page?.label} className="flex-1 min-w-[8rem] max-w-[24rem] accent-[hsl(var(--primary))]" />
       <span className="text-xs tabular-nums text-foreground/85">{active.pages[active.pages.length - 1].label}</span>
       <span className="text-xs tabular-nums rounded-md bg-primary text-primary-foreground px-2 h-7 inline-flex items-center gap-1" style={{ fontWeight: 600 }}>
         {!page?.file && <Lock className="h-3 w-3" aria-hidden />}{page?.label}
@@ -520,7 +530,8 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
 
   return (
     <SitePageLayout>
-      <main className={cn('review-ui', review ? 'w-full max-w-none px-4 py-4' : 'container mx-auto px-4 py-6')}>
+      <div className={cn('review-ui', review ? 'w-full max-w-none px-4 py-4' : 'container mx-auto px-4 py-6')}>
+        <h1 className="sr-only">{book.title}{book.subtitle ? `: ${book.subtitle}` : ''}</h1>
         {/* header row (owner 2026-09-15): back link · review-mode badge · layout toggle sit together
             over the LEFT pane; in side-by-side the page strip takes the right half, over the source
             pane, on the same column grid as the panes so the divider lines up */}
@@ -552,6 +563,7 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
           {reading ? bookPane : review ? bookPane : sourcePane}
           {review && (
             <div role="separator" aria-orientation="vertical" aria-label="Resize the book/source split" title="Drag to resize · double-click to recenter"
+              aria-valuenow={Math.round(split)} aria-valuemin={SPLIT_MIN} aria-valuemax={SPLIT_MAX} tabIndex={0} onKeyDown={onHandleKey}
               onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onDoubleClick={resetSplit}
               className={cn('h-full cursor-col-resize touch-none select-none flex items-center justify-center group', dragging && 'bg-primary/5')}>
               <div className={cn('w-1 h-16 rounded-full bg-border group-hover:bg-primary/50 transition-colors', dragging && 'bg-primary')} />
@@ -617,7 +629,7 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
             {works.map((w, i) => <WorkRecord key={workIds[i]} work={w} compact sourceHolderUrl={source?.holderUrl} />)}
           </div>
         )}
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

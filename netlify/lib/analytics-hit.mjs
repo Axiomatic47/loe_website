@@ -44,6 +44,8 @@ async function saltFor(store, day, cache, log) {
  *   now()           milliseconds (tests pin it)
  *   log(text)       edge function log; nothing about a visitor is ever logged
  */
+const MAX_BODY = 8192;
+
 export function createHandler({ getStore, env = { get: () => undefined }, now = () => Date.now(), log = () => {} } = {}) {
   if (typeof getStore !== 'function') throw new Error('createHandler needs getStore(name)');
   const salts = new Map();
@@ -57,8 +59,10 @@ export function createHandler({ getStore, env = { get: () => undefined }, now = 
     const host = hostOf(req.url);
     const from = hostOf(h.get('origin')) || hostOf(h.get('referer'));
     if (!host || !from || from !== host) return noContent();
+    // a beacon is a path, a referrer and a width: anything longer is not one
+    if (Number(h.get('content-length') || 0) > MAX_BODY) return noContent();
     let body;
-    try { body = JSON.parse(await req.text()); } catch { return noContent(); }
+    try { const text = await req.text(); if (text.length > MAX_BODY) return noContent(); body = JSON.parse(text); } catch { return noContent(); }
     if (!body || typeof body !== 'object') return noContent();
     const path = normalizePath(body.p);
     if (!path) return noContent();

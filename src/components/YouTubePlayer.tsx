@@ -39,7 +39,7 @@ const YouTubePlayer: React.FC<YouTubePlayerProps> = ({
   };
 
   const openInYouTube = () => {
-    window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+    window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank', 'noopener');
   };
 
   return (
@@ -51,38 +51,41 @@ const YouTubePlayer: React.FC<YouTubePlayerProps> = ({
       )} style={{ minHeight: '360px' }}>
         {!isLoaded ? (
           // Thumbnail with play button
-          <div
-            className="absolute inset-0 cursor-pointer group"
+          <button
+            type="button"
+            className="absolute inset-0 w-full cursor-pointer group text-left"
             onClick={handlePlay}
+            aria-label={`Play ${title || 'the video'}`}
           >
             <img
               src={thumbnailUrl}
-              alt={title || 'Video thumbnail'}
+              alt=""
               className="w-full h-full object-cover"
               onError={(e) => {
-                // Fallback to lower quality thumbnail if maxres doesn't exist
-                (e.target as HTMLImageElement).src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                // the lower-quality thumbnail when there is no maxres one (once: that one can be missing too)
+                const smaller = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                if (e.currentTarget.src !== smaller) e.currentTarget.src = smaller;
               }}
             />
             {/* Overlay */}
-            <div className="absolute inset-0 bg-card/80 group-hover:bg-card/60 transition-colors" />
+            <span className="absolute inset-0 bg-card/80 group-hover:bg-card/60 transition-colors" />
 
             {/* Play button */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-20 h-20 rounded-full bg-red-600 group-hover:bg-red-500
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="w-20 h-20 rounded-full bg-red-600 group-hover:bg-red-500
                             flex items-center justify-center transition-all
                             group-hover:scale-110 shadow-lg">
                 <Play className="w-10 h-10 text-foreground ml-1" fill="white" />
-              </div>
-            </div>
+              </span>
+            </span>
 
             {/* Title overlay */}
             {title && (
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
-                <h3 className="text-foreground font-medium text-lg line-clamp-1">{title}</h3>
-              </div>
+              <span className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
+                <span className="text-white font-medium text-lg line-clamp-1">{title}</span>
+              </span>
             )}
-          </div>
+          </button>
         ) : (
           // YouTube iframe - use key to force re-render on video change
           <iframe
