@@ -1,5 +1,5 @@
-# The Laws of Existence — https://lawsofexistence.com
+# The Laws of Existence — https://www.lawsofexistence.com
 User-agent: *
 Allow: /
 
-Sitemap: https://lawsofexistence.com/sitemap.xml
+Sitemap: https://www.lawsofexistence.com/sitemap.xml

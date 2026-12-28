@@ -12,7 +12,9 @@
 // nothing in the app should emit them anymore.
 import type { Composition, Section } from '@/lib/content-types';
 
-export const SITE_ORIGIN = 'https://lawsofexistence.com';
+// The address the site answers at: the bare name redirects to it (Netlify's domain settings), so a canonical, a card or
+// a sitemap line that named the bare one would send every reader and crawler through a redirect.
+export const SITE_ORIGIN = 'https://www.lawsofexistence.com';
 
 export function absoluteUrl(path: string): string {
   return `${SITE_ORIGIN}${path}`;

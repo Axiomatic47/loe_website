@@ -1,7 +1,8 @@
 // scripts/studio-serve.mjs <port> [dev]: this site for the Studio's SITES window (studio-site.json), with its comment
 // tool. It runs `next start` (or `next dev`) on a free port of this Mac and stands before it on <port>: every answer
 // passes as it is, and an HTML page also takes the Studio's element picker, the file the Studio names in
-// OURSTUDIO_PICK_JS. Only here: Netlify never runs this file, so a published page never carries the picker.
+// OURSTUDIO_PICK_JS. The Studio shows the page in a frame of its own window, so the two headers that refuse a frame are
+// left out of these answers. Only here: Netlify never runs this file, so a published page never carries the picker.
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
@@ -52,6 +53,8 @@ createServer((req, res) => {
   // a page is asked for whole and plain: a 304 would leave the browser a copy from before the picker
   if (page) { delete headers['accept-encoding']; delete headers['if-none-match']; delete headers['if-modified-since']; }
   const up = request({ host: HOST, port: inner, path: req.url, method: req.method, headers }, (r) => {
+    delete r.headers['x-frame-options'];
+    if (r.headers['content-security-policy']) r.headers['content-security-policy'] = r.headers['content-security-policy'].replace(/frame-ancestors [^;]*;? ?/, '');
     if (!page || !/text\/html/.test(r.headers['content-type'] || '') || r.headers['content-encoding']) { res.writeHead(r.statusCode, r.headers); r.pipe(res); return; }
     const parts = []; let size = 0;
     r.on('data', (c) => { parts.push(c); size += c.length; if (size > MAX_PAGE) r.destroy(new Error('page too large')); });

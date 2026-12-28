@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run validate-content && npm run generate-nav-manifest && npm run generate-sitemap && npm run typecheck && vite build",
-    "build:next": "npm run readings:pull && npm run validate-content && npm run generate-nav-manifest && npm run generate-sitemap && npm run generate-next-redirects && npm run casereview:check && npm run validate-timeline && next build",
+    "build:next": "npm run readings:pull && node scripts/check-security.mjs && npm run validate-content && npm run generate-nav-manifest && npm run generate-sitemap && npm run generate-next-redirects && npm run casereview:check && npm run validate-timeline && next build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "lint": "eslint .",
