@@ -571,6 +571,7 @@ export const ShadowDocketBody: React.FC<{
                       size="sm"
                       onClick={() => setZoom(prev => Math.max(prev - 25, 50))}
                       disabled={zoom <= 50}
+                      aria-label="Zoom out"
                       className="h-7 w-7 p-0 text-foreground hover:bg-secondary/60"
                     >
                       <ZoomOut className="w-4 h-4" />
@@ -581,6 +582,7 @@ export const ShadowDocketBody: React.FC<{
                       size="sm"
                       onClick={() => setZoom(prev => Math.min(prev + 25, 200))}
                       disabled={zoom >= 200}
+                      aria-label="Zoom in"
                       className="h-7 w-7 p-0 text-foreground hover:bg-secondary/60"
                     >
                       <ZoomIn className="w-4 h-4" />
@@ -609,6 +611,7 @@ export const ShadowDocketBody: React.FC<{
                     variant="ghost"
                     size="sm"
                     onClick={clearSelection}
+                    aria-label="Close this case"
                     className="text-muted-foreground/80 hover:text-foreground hover:bg-secondary/60"
                   >
                     <X className="w-4 h-4" />

@@ -179,6 +179,7 @@ export const LeafBody = ({ archiveId, refLabel, leafLabel, manifest, leaf, prev,
   return (
     <SitePageLayout>
       <div className={cn(review ? "w-full max-w-none px-4 py-4" : "container mx-auto px-4 py-6")}>
+        <h1 className="sr-only">{leafLabel} {leaf.id}, {refLabel}</h1>
         {/* header row — back link · open readings · layout toggle */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <Link

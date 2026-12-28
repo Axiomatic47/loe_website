@@ -8,8 +8,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
 import { useToast } from '@/components/ui/use-toast';
 
 const PART_BYTES = 200 * 1024 * 1024;
@@ -50,21 +48,23 @@ export default function DownloadAllPDFs({ sections, compositionTitle, totalBytes
     setProgress(0);
     const missed: string[] = [];
     let saved = 0, part = 0, held = 0, inPart = 0;
-    let zip = new JSZip();
-
-    const savePart = async (last: boolean) => {
-      if (inPart === 0) return;
-      part += 1;
-      const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-      if (control.signal.aborted) return;
-      saveAs(blob, last && part === 1 ? `${archiveName}.zip` : `${archiveName}-part-${part}.zip`);
-      saved += inPart;
-      zip = new JSZip();
-      held = 0;
-      inPart = 0;
-    };
 
     try {
+      // the zip library comes with the press, not with every page that shows the button
+      const [{ default: JSZip }, { default: fileSaver }] = await Promise.all([import('jszip'), import('file-saver')]);
+      let zip = new JSZip();
+      const savePart = async (last: boolean) => {
+        if (inPart === 0) return;
+        part += 1;
+        const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+        if (control.signal.aborted) return;
+        fileSaver.saveAs(blob, last && part === 1 ? `${archiveName}.zip` : `${archiveName}-part-${part}.zip`);
+        saved += inPart;
+        zip = new JSZip();
+        held = 0;
+        inPart = 0;
+      };
+
       for (let i = 0; i < files.length; i++) {
         const { title, pdf_file } = files[i];
         try {
