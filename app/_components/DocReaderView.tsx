@@ -17,6 +17,7 @@ import { SectionContent, type ContentLevel } from './SectionContent';
 import { PDFViewer, CollapsibleSummary, MediaGallery } from './client-islands';
 import { displayTitle } from './presentation';
 import { reviewHref } from '../casereview/review-link';
+import withdrawnKey from '@/data/withdrawn-signing-key.json';
 
 // Collection config — server copy of the vite reader's getCollectionConfig
 // (icons live in the sidebar island, keyed by collection). `unit` names one
@@ -150,6 +151,18 @@ function convertImagesToMediaItems(images: ImageData[], section: Section, collec
   });
 }
 
+/** Does this item offer a public key whose private half was once readable on the site, or show a record it was taken
+ *  out of? (src/data/withdrawn-signing-key.json) */
+function touchesWithdrawnKey(levels: ContentLevel[], images: ImageData[]): boolean {
+  const text = levels.map(l => l.content).join('\n');
+  const shown = images.map(i => (typeof i.src === 'string' ? i.src : '')).join('\n');
+  return (
+    text.includes('PRIVATE KEY REMOVED') ||
+    withdrawnKey.publicKeyFiles.some(file => text.includes(file) || text.includes(encodeURI(file))) ||
+    withdrawnKey.coveredPictures.some(file => shown.includes(file))
+  );
+}
+
 // -----------------------------------------------------------------------------
 
 export function DocReaderView({
@@ -202,6 +215,8 @@ export function DocReaderView({
     content: String(section[config.contentMapping[value].field] ?? ''),
   }));
 
+  const keyNotice = collection === 'data' && touchesWithdrawnKey(levels, section.images || []);
+
   return (
     <SitePageLayout>
       <div className="flex h-[calc(100vh-4rem)]">
@@ -216,7 +231,7 @@ export function DocReaderView({
         />
 
         {/* Main Content */}
-        <main className="main-content-area flex-1 overflow-y-auto overflow-x-auto md:ml-64">
+        <div className="main-content-area flex-1 overflow-y-auto overflow-x-auto md:ml-64">
           <div className="p-8">
             {/* Docket-status disclaimer for Kirchner v. Acosta (S.D. Fla.) */}
             {isAcosta && (
@@ -259,13 +274,28 @@ export function DocReaderView({
                     allSections={sections.map(s => ({ title: s.title, pdf_file: s.pdf_file }))}
                     compositionTitle={compositionDisplay}
                     className="w-full"
+                    headingLevel="h1"
                   />
                   {section.content_level_1 && (
                     <CollapsibleSummary content={section.content_level_1} proseClassName="prose-xl" />
                   )}
                 </div>
               ) : (
-                <SectionContent levels={levels} />
+                <>
+                  {keyNotice && (
+                    <Alert className="mb-8 bg-amber-50 border-amber-300/70">
+                      <AlertCircle className="h-5 w-5 text-amber-700" />
+                      <AlertDescription className="text-amber-900 ml-2">
+                        <strong className="text-amber-800">About the signing key:</strong> the private key that pairs with the public key
+                        offered for these testimonies was readable on this site until it was removed in December 2026. Where a
+                        record or a picture showed it, the published copy now says so in its place. Anyone who copied it could sign
+                        with it, so a signature that passes the check does not by itself prove who signed. The testimonies, their
+                        signatures and the public key are unchanged.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  <SectionContent levels={levels} />
+                </>
               )}
 
               {/* Prev/next — book-reader style, neighbor titles shown */}
@@ -352,7 +382,7 @@ export function DocReaderView({
               </div>
             </div>
           )}
-        </main>
+        </div>
       </div>
     </SitePageLayout>
   );
