@@ -520,7 +520,7 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
 
   return (
     <SitePageLayout>
-      <main className={cn('review-ui', review ? 'w-full max-w-none px-4 py-4' : 'container mx-auto px-4 py-6')}>
+      <div className={cn('review-ui', review ? 'w-full max-w-none px-4 py-4' : 'container mx-auto px-4 py-6')}>
         {/* header row (owner 2026-09-15): back link · review-mode badge · layout toggle sit together
             over the LEFT pane; in side-by-side the page strip takes the right half, over the source
             pane, on the same column grid as the panes so the divider lines up */}
@@ -617,7 +617,7 @@ export function ReviewBody({ book, manifest, published, children, loading = fals
             {works.map((w, i) => <WorkRecord key={workIds[i]} work={w} compact sourceHolderUrl={source?.holderUrl} />)}
           </div>
         )}
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

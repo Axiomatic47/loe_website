@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Providers } from './providers';
 import { Analytics } from './_components/Analytics';
 import { SITE_ORIGIN } from '@/utils/urls';
+import '@/fonts.css';
 import '@/index.css';
 import './head-styles.css';
 import './look/look.css';
@@ -45,14 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />
-        {/* Google Fonts as on the vite site (React hoists these to <head>);
-            next/font self-hosting is the Phase 4 item, not a port change. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Cabin:ital,wght@0,400..700;1,400..700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+Hebrew:wght@400;600&display=swap"
-          rel="stylesheet"
-        />
+        {/* the two faces every page opens with; the rest of the type (src/fonts.css) comes when a page uses it */}
+        <link rel="preload" href="/fonts/libre-caslon-text-normal-400-latin.v5.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/cabin-normal-latin.v35.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <Providers>
           {children}
           <ReadingMark />

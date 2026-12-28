@@ -65,7 +65,7 @@ export default async function ResearchArchivePage({ params }: Params) {
 
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <Eyebrow>Primary-source research · {config.edition ? 'verification transcription' : 'working transcription'}</Eyebrow>
@@ -266,7 +266,7 @@ export default async function ResearchArchivePage({ params }: Params) {
             </div>
           </Reveal>
         </div>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

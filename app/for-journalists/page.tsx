@@ -79,7 +79,7 @@ const Eyebrow = ({ children }: { children: React.ReactNode }) => (
 const ForJournalists = () => {
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <div className="max-w-4xl mx-auto">
           <Reveal>
             <Eyebrow>Press reference</Eyebrow>
@@ -230,7 +230,7 @@ const ForJournalists = () => {
             </Reveal>
           </div>
         </div>
-      </main>
+      </div>
     </SitePageLayout>
   );
 };

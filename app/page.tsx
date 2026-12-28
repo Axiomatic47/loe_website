@@ -122,7 +122,7 @@ export default function Home() {
 
   return (
     <SitePageLayout>
-      <main className="loe-home container mx-auto px-4 py-12">
+      <div className="loe-home container mx-auto px-4 py-12">
         {/* ------------------------------------------------ 1. Hero */}
         <section className="home-hero max-w-4xl mx-auto text-center pt-8 pb-16">
           <HeroScene />
@@ -560,7 +560,7 @@ export default function Home() {
           </Reveal>
           <FeaturedWork />
         </section>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicy() {
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <Reveal>
           <PrivacyBody
             analyticsSwitch={<AnalyticsOptOut />}
@@ -35,7 +35,7 @@ export default function PrivacyPolicy() {
             }
           />
         </Reveal>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

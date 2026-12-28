@@ -203,6 +203,11 @@ html {
     text-shadow: none;
   }
 
+  /* a heading reached from a contents list stops below the fixed header */
+  .prose :is(h1, h2, h3, h4)[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
   .prose h1 {
     @apply text-4xl;
     font-weight: 580;
@@ -283,6 +288,11 @@ html {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
     font-size: 0.9em;
     line-height: 1.55;
+  }
+
+  .prose mjx-container[display='true'] {
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .prose pre code {

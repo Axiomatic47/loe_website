@@ -90,10 +90,25 @@ export function SiteHeader({ className }: { className?: string }) {
   const isActive = (path: string) => pathname === path;
   const inSection = (prefix: string) => pathname.startsWith(prefix);
 
+  const inCases = [...CASE_LINKS.map((c) => c.href), '/scotus-amicus', '/composition/constitutional'].some(inSection);
+  const inMore = MORE_LINKS.some((l) => inSection(l.href));
+
   // Close mobile menu on route change
   React.useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
+
+  // The open phone menu is a dialog: it takes the focus, Escape closes it, and the focus goes back to its button.
+  const menuButton = React.useRef<HTMLButtonElement>(null);
+  const closeButton = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const opener = menuButton.current;
+    closeButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsMobileMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); opener?.focus(); };
+  }, [isMobileMenuOpen]);
 
   const mobileItems = [
     { path: '/', label: 'Home' },
@@ -186,7 +201,7 @@ export function SiteHeader({ className }: { className?: string }) {
 
 
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className={triggerClass(inSection('/composition/constitutional'))}>
+                    <NavigationMenuTrigger className={triggerClass(inCases)}>
                       Cases
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
@@ -200,7 +215,7 @@ export function SiteHeader({ className }: { className?: string }) {
                   </NavigationMenuItem>
 
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className={triggerClass(inSection('/composition/data'))}>More</NavigationMenuTrigger>
+                    <NavigationMenuTrigger className={triggerClass(inMore)}>More</NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <div className="w-[360px] p-2 bg-card">
                         {MORE_LINKS.map((l) => (
@@ -244,6 +259,9 @@ export function SiteHeader({ className }: { className?: string }) {
                 size="sm"
                 className="text-surface-leather-foreground hover:bg-surface-leather-border/40"
                 onClick={() => setIsMobileMenuOpen(true)}
+                ref={menuButton}
+                aria-label="Open the menu"
+                aria-expanded={isMobileMenuOpen}
               >
                 <Menu className="h-5 w-5" />
               </Button>
@@ -262,7 +280,12 @@ export function SiteHeader({ className }: { className?: string }) {
           />
 
           {/* Mobile Menu Panel */}
-          <div className="fixed top-0 right-0 z-50 h-full w-80 max-w-[85vw] bg-card border-l border-border md:hidden shadow-md">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            className="fixed top-0 right-0 z-50 h-full w-80 max-w-[85vw] bg-card border-l border-border md:hidden shadow-md"
+          >
             <div className="flex h-full flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-4 border-b border-border">
@@ -271,6 +294,8 @@ export function SiteHeader({ className }: { className?: string }) {
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsMobileMenuOpen(false)}
+                  ref={closeButton}
+                  aria-label="Close the menu"
                   className="text-foreground hover:bg-secondary"
                 >
                   <X className="h-5 w-5" />
@@ -363,6 +388,24 @@ export function SiteHeader({ className }: { className?: string }) {
                     >
                       <span className="block text-sm" style={{ fontWeight: 550 }}>{c.label}</span>
                       <span className="block text-xs text-muted-foreground/80">{c.sub}</span>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* More — what the desktop bar holds under the same name (Evidence stands in the first list) */}
+                <div className="mt-6 pt-4 border-t border-border">
+                  <div className="px-4 text-[11px] uppercase tracking-wider text-muted-foreground mb-2" style={{ fontWeight: 600 }}>
+                    More
+                  </div>
+                  {MORE_LINKS.filter((l) => !mobileItems.some((m) => m.path === l.href)).map((l) => (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block px-4 py-2.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                    >
+                      <span className="block text-sm" style={{ fontWeight: 550 }}>{l.label}</span>
+                      <span className="block text-xs text-muted-foreground/80">{l.sub}</span>
                     </Link>
                   ))}
                 </div>

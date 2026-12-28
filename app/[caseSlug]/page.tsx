@@ -113,9 +113,10 @@ function ReviewHost({ h }: { h: CaseReviewHost }) {
   return (
     <SitePageLayout>
       <link rel="stylesheet" href="/casereview/vendor/casereview.css" precedence="default" />
-      <main className="cr-host">
+      <div className="cr-host">
+        <h1 className="sr-only">{h.title ?? h.case ?? h.name}</h1>
         <CaseReviewMount defaultDoc={defaultDocFor(h.name)} root={h.root} head={head} />
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

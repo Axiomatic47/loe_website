@@ -1,11 +1,12 @@
 // src/components/ImageEnhancedMarkdownRenderer.tsx - Enhanced with better debugging and path resolution
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Button } from '@/components/ui/button';
 import { Code, Eye, Copy, Check, ZoomIn, X, AlertCircle, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ensureMathJax, hasMath } from '@/utils/mathjax';
+import { liftMath, rehypeArticle } from '@/utils/markdownExtras';
+import { typesetMath } from '@/utils/mathjax';
 import { enhancedResolveImagePath, testImagePath } from '@/utils/imageDebugHelper';
 
 // For MathJax approach
@@ -46,7 +47,7 @@ const EnhancedImage: React.FC<{
 }> = ({ src, alt, caption, className, onClick, onError, onLoad }) => {
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [currentSrc, setCurrentSrc] = useState('');
+  const [currentSrc, setCurrentSrc] = useState(() => resolveImagePath(src));
   const [retryCount, setRetryCount] = useState(0);
   const [fallbackPaths, setFallbackPaths] = useState<string[]>([]);
 
@@ -98,7 +99,6 @@ const EnhancedImage: React.FC<{
   };
 
   const handleImageLoad = () => {
-    console.log('✅ Image loaded successfully:', { originalSrc: src, resolvedSrc: currentSrc });
     setImageLoaded(true);
     setImageError(false);
     if (onLoad) {
@@ -175,7 +175,7 @@ const EnhancedImage: React.FC<{
   }
 
   return (
-    <div className="relative group">
+    <span className="relative group block">
       <img
         src={currentSrc}
         alt={alt}
@@ -186,16 +186,14 @@ const EnhancedImage: React.FC<{
         loading="lazy"
       />
       {!imageLoaded && (
-        <div className="absolute inset-0 bg-card flex items-center justify-center">
-          <div className="animate-spin h-6 w-6 border-2 border-white border-t-transparent rounded-full"></div>
-        </div>
+        <span className="absolute inset-0 bg-card flex items-center justify-center">
+          <span className="animate-spin h-6 w-6 border-2 border-white border-t-transparent rounded-full"></span>
+        </span>
       )}
       {caption && (
-        <div className="p-3 bg-card">
-          <p className="text-sm text-foreground/90 text-center">{caption}</p>
-        </div>
+        <span className="block p-3 bg-card text-sm text-foreground/90 text-center">{caption}</span>
       )}
-    </div>
+    </span>
   );
 };
 
@@ -285,6 +283,7 @@ const ImageGallery: React.FC<{ images: ImageData[]; position: string }> = ({ ima
               size="icon"
               className="absolute top-4 right-4 z-[10000] bg-card text-foreground border-border hover:bg-card"
               onClick={closeModal}
+              aria-label="Close picture"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -354,26 +353,18 @@ const ImageEnhancedMarkdownRenderer: React.FC<ImageEnhancedMarkdownProps> = ({
     }
   }, [content, images]);
 
-  // Process MathJax after render — loaded ON DEMAND, and only for content
-  // that actually contains TeX (court-doc PDF pages never pay the ~1 MB cost).
+  // The article as markdown reads it: formulas lifted out, and put back untouched after it (src/utils/markdownExtras.ts).
+  const article = useMemo(() => {
+    const { text, formulas } = liftMath(content);
+    return { text, formulas, plugins: [rehypeArticle(formulas)] };
+  }, [content]);
+
+  // MathJax is loaded ON DEMAND, and only for an article that holds a formula
+  // (court-doc PDF pages never pay the ~1 MB cost).
   useEffect(() => {
-    if (viewMode !== 'rendered' || !hasMath(content)) return;
-
-    let cancelled = false;
-    ensureMathJax()
-      .then(() => {
-        if (!cancelled && window.MathJax?.typesetPromise && containerRef.current) {
-          window.MathJax.typesetPromise([containerRef.current]).catch((err: any) =>
-            console.error('MathJax error:', err)
-          );
-        }
-      })
-      .catch((err: any) => console.error('MathJax load error:', err));
-
-    return () => {
-      cancelled = true;
-    };
-  }, [content, viewMode]);
+    if (viewMode !== 'rendered' || !article.formulas.length || !containerRef.current) return;
+    return typesetMath(containerRef.current);
+  }, [article, viewMode]);
 
   // Copy to clipboard function
   const handleCopyRaw = async () => {
@@ -431,34 +422,21 @@ const customComponents = {
   ),
   em: ({ node, ...props }: any) => <em className="italic text-muted-foreground font-medium" {...props} />,
   strong: ({ node, ...props }: any) => <strong className="font-bold text-foreground/90" {...props} />,
-  code: ({ node, inline, className, ...props }: any) => {
-    const match = /language-(\w+)/.exec(className || '');
-    const isLogic = match && match[1] === 'logic';
-
-    if (isLogic) {
-      return (
-        <div className="logic-block my-4">
-          <code className="text-foreground" {...props} />
-        </div>
-      );
-    }
-
-    return inline ? (
-      <code className="bg-card/60 px-2 py-1 rounded text-sm text-foreground font-mono border border-border" {...props} />
-    ) : (
-      <div className="my-4">
-        <pre className="bg-card/60 p-4 rounded-lg text-sm overflow-x-auto text-foreground font-mono border border-border">
-          <code {...props} />
-        </pre>
-      </div>
-    );
-  },
+  // code within a line; inside a block (`pre`) it takes the block's own look
+  code: ({ node, className, ...props }: any) => (
+    <code
+      className={cn(
+        "bg-card/60 px-1.5 py-0.5 rounded text-[0.9em] text-foreground font-mono border border-border [overflow-wrap:anywhere]",
+        "[pre_&]:bg-transparent [pre_&]:p-0 [pre_&]:border-0 [pre_&]:text-[1em] [pre_&]:[overflow-wrap:normal]",
+        className
+      )}
+      {...props}
+    />
+  ),
   pre: ({ node, children, ...props }: any) => (
-    <div className="my-4">
-      <pre className="bg-card/60 p-4 rounded-lg text-sm overflow-x-auto text-foreground font-mono border border-border" {...props}>
-        {children}
-      </pre>
-    </div>
+    <pre className="my-4 bg-card/60 p-4 rounded-lg text-sm overflow-x-auto text-foreground font-mono border border-border" {...props}>
+      {children}
+    </pre>
   ),
   table: ({ node, ...props }: any) => (
     <div className="overflow-x-auto my-6 rounded-lg border border-border">
@@ -474,6 +452,8 @@ const customComponents = {
   td: ({ node, ...props }: any) => (
     <td className="px-4 py-3 text-muted-foreground border-b border-border" {...props} />
   ),
+  // a task list's box is a mark, not a control: it says which
+  input: ({ node, ...props }: any) => <input {...props} aria-label={props.checked ? 'Done' : 'Not done'} />,
   hr: ({ node, ...props }: any) => <hr className="my-8 border-border border-t-2" {...props} />,
   img: ({ node, ...props }: any) => (
     <EnhancedImage
@@ -588,12 +568,17 @@ const customComponents = {
               HTML, and unsanitized passthrough was a stored-XSS hole the
               moment content sourcing changes. react-markdown escapes raw
               HTML by default. */}
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={customComponents}
-          >
-            {content}
-          </ReactMarkdown>
+          {/* keyed by its text: MathJax rewrites the formulas' nodes, so another
+              depth of the article is a new element, never a patch of this one */}
+          <div key={content} className="tex2jax_ignore">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={article.plugins}
+              components={customComponents}
+            >
+              {article.text}
+            </ReactMarkdown>
+          </div>
 
           {/* Middle Images */}
           <ImageGallery images={images} position="middle" />

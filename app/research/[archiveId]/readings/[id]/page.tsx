@@ -47,7 +47,7 @@ export default async function ReadingItemPage({ params }: Params) {
 
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <div className="max-w-4xl mx-auto">
           <Reveal>
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-sans text-muted-foreground">
@@ -180,7 +180,7 @@ export default async function ReadingItemPage({ params }: Params) {
             </div>
           </Reveal>
         </div>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }

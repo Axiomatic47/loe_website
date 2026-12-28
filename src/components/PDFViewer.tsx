@@ -19,6 +19,8 @@ interface PDFViewerProps {
   className?: string;
   allSections?: Section[];
   compositionTitle?: string;
+  /** the title's heading: h1 where the document is the page, h3 inside another page */
+  headingLevel?: 'h1' | 'h3';
 }
 
 export const PDFViewer: React.FC<PDFViewerProps> = ({
@@ -27,7 +29,8 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
   description,
   className,
   allSections,
-  compositionTitle
+  compositionTitle,
+  headingLevel: Heading = 'h3'
 }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -136,7 +139,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
 
   // Open in new tab
   const handleOpenNewTab = () => {
-    window.open(pdfUrl, '_blank');
+    window.open(pdfUrl, '_blank', 'noopener');
   };
 
   // Zoom controls
@@ -183,7 +186,7 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
           <div className="flex items-center gap-3">
             <FileText className="w-6 h-6 text-primary" />
             <div>
-              <h3 className="text-xl font-serif font-medium text-foreground" style={{ letterSpacing: '-0.018em' }}>{title}</h3>
+              <Heading className="text-xl font-serif font-medium text-foreground" style={{ letterSpacing: '-0.018em' }}>{title}</Heading>
               {description && (
                 <p className="text-sm text-muted-foreground mt-1">{description}</p>
               )}

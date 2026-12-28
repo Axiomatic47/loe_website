@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function TermsOfService() {
   return (
     <SitePageLayout>
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         <Reveal>
           <TermsBody
             renderLink={(href, children) =>
@@ -33,7 +33,7 @@ export default function TermsOfService() {
             }
           />
         </Reveal>
-      </main>
+      </div>
     </SitePageLayout>
   );
 }
